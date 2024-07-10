@@ -14,7 +14,7 @@
 #include <zephyr/bluetooth/uuid.h>
 #include <zephyr/bluetooth/bluetooth.h>
 
-#define Transfer_every_MSEC 100                                          // ble data transfer time in milliseconds
+#define Transfer_every_MSEC 20                                          // ble data transfer time in milliseconds
 #define No_Touch_activity_thres_MSEC  30000                              // 30 seconds of no touch activity before power off
 
 
@@ -291,8 +291,7 @@ int main(void)
     }
 
     bt_conn_cb_register(&conn_callbacks);
-    k_timer_start(&my_timer, K_MSEC(Transfer_every_MSEC), K_MSEC(Transfer_every_MSEC));     // Trigger every 100 milliseconds (0.1 seconds)
-    k_work_reschedule(&touch_monitor_work, K_MSEC(Transfer_every_MSEC));                    // Trigger every 100 milliseconds (0.1 seconds)
+    k_timer_start(&my_timer, K_MSEC(Transfer_every_MSEC), K_MSEC(Transfer_every_MSEC));          
     return 0;
 }
 
