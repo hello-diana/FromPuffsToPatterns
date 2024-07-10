@@ -1,0 +1,9 @@
+{
+    "files.associations": {
+        "stdint.h": "c",
+        "log.h": "c",
+        "bluetooth.h": "c",
+        "gpio.h": "c"
+    },
+    "nrf-connect.topdir": "${nrf-connect.sdk:2.6.1}"
+}
