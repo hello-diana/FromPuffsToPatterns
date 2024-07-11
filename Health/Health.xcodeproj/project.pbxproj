@@ -1,0 +1,967 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B4AC4012B997FBD55480FE98 /* libPods-Health.a in Frameworks */ = {isa = PBXBuildFile; fileRef = B145C82B507FE3F6661EB23B /* libPods-Health.a */; };
+		C378E8052B18372800A2E3F4 /* AccelerometerDataCollector.swift in Sources */ = {isa = PBXBuildFile; fileRef = C378E8042B18372800A2E3F4 /* AccelerometerDataCollector.swift */; };
+		C3C9200D2AF4B6680023C272 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3C9200C2AF4B6680023C272 /* AppDelegate.swift */; };
+		C3C920162AF4B66A0023C272 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C3C920152AF4B66A0023C272 /* Assets.xcassets */; };
+		C3C920192AF4B66A0023C272 /* Launch.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = C3C920172AF4B66A0023C272 /* Launch.storyboard */; };
+		C3C920222AF4C08D0023C272 /* Utils.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3C920212AF4C08D0023C272 /* Utils.swift */; };
+		ED6ACFD32B90E3AB0038673D /* HomeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED6ACFD22B90E3AB0038673D /* HomeViewController.swift */; };
+		ED6ACFD52B90E42F0038673D /* BluetoothViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED6ACFD42B90E42F0038673D /* BluetoothViewController.swift */; };
+		ED6E5F932BD1AFDA00905465 /* RunningBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED6E5F922BD1AFDA00905465 /* RunningBuffer.swift */; };
+		ED7F47F72C090154009B7782 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F47F62C090154009B7782 /* FirebaseAnalytics */; };
+		ED7F47F92C090154009B7782 /* FirebaseAnalyticsOnDeviceConversion in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F47F82C090154009B7782 /* FirebaseAnalyticsOnDeviceConversion */; };
+		ED7F47FB2C090154009B7782 /* FirebaseAnalyticsSwift in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F47FA2C090154009B7782 /* FirebaseAnalyticsSwift */; };
+		ED7F47FD2C090154009B7782 /* FirebaseAnalyticsWithoutAdIdSupport in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F47FC2C090154009B7782 /* FirebaseAnalyticsWithoutAdIdSupport */; };
+		ED7F47FF2C090154009B7782 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F47FE2C090154009B7782 /* FirebaseAppCheck */; };
+		ED7F48012C090154009B7782 /* FirebaseAppDistribution-Beta in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F48002C090154009B7782 /* FirebaseAppDistribution-Beta */; };
+		ED7F48032C090154009B7782 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F48022C090154009B7782 /* FirebaseAuth */; };
+		ED7F48052C090154009B7782 /* FirebaseAuthCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F48042C090154009B7782 /* FirebaseAuthCombine-Community */; };
+		ED7F48072C090154009B7782 /* FirebaseCrashlytics in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F48062C090154009B7782 /* FirebaseCrashlytics */; };
+		ED7F48092C090154009B7782 /* FirebaseDatabase in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F48082C090154009B7782 /* FirebaseDatabase */; };
+		ED7F480B2C090154009B7782 /* FirebaseDatabaseSwift in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F480A2C090154009B7782 /* FirebaseDatabaseSwift */; };
+		ED7F480D2C090154009B7782 /* FirebaseDynamicLinks in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F480C2C090154009B7782 /* FirebaseDynamicLinks */; };
+		ED7F480F2C090154009B7782 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F480E2C090154009B7782 /* FirebaseFirestore */; };
+		ED7F48112C090154009B7782 /* FirebaseFirestoreCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F48102C090154009B7782 /* FirebaseFirestoreCombine-Community */; };
+		ED7F48132C090154009B7782 /* FirebaseFirestoreSwift in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F48122C090154009B7782 /* FirebaseFirestoreSwift */; };
+		ED7F48152C090154009B7782 /* FirebaseFunctions in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F48142C090154009B7782 /* FirebaseFunctions */; };
+		ED7F48172C090154009B7782 /* FirebaseFunctionsCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F48162C090154009B7782 /* FirebaseFunctionsCombine-Community */; };
+		ED7F48192C090154009B7782 /* FirebaseInAppMessaging-Beta in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F48182C090154009B7782 /* FirebaseInAppMessaging-Beta */; };
+		ED7F481B2C090154009B7782 /* FirebaseInAppMessagingSwift-Beta in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F481A2C090154009B7782 /* FirebaseInAppMessagingSwift-Beta */; };
+		ED7F481D2C090154009B7782 /* FirebaseInstallations in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F481C2C090154009B7782 /* FirebaseInstallations */; };
+		ED7F481F2C090154009B7782 /* FirebaseMLModelDownloader in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F481E2C090154009B7782 /* FirebaseMLModelDownloader */; };
+		ED7F48212C090154009B7782 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F48202C090154009B7782 /* FirebaseMessaging */; };
+		ED7F48232C090154009B7782 /* FirebasePerformance in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F48222C090154009B7782 /* FirebasePerformance */; };
+		ED7F48252C090154009B7782 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F48242C090154009B7782 /* FirebaseRemoteConfig */; };
+		ED7F48272C090154009B7782 /* FirebaseRemoteConfigSwift in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F48262C090154009B7782 /* FirebaseRemoteConfigSwift */; };
+		ED7F48292C090154009B7782 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F48282C090154009B7782 /* FirebaseStorage */; };
+		ED7F482B2C090154009B7782 /* FirebaseStorageCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F482A2C090154009B7782 /* FirebaseStorageCombine-Community */; };
+		ED7F482D2C090154009B7782 /* FirebaseVertexAI-Preview in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F482C2C090154009B7782 /* FirebaseVertexAI-Preview */; };
+		ED8DB5C22BF7B4A800A29CE5 /* MotionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED8DB5C12BF7B4A800A29CE5 /* MotionManager.swift */; };
+		ED919F8E2C3DFA0E00559D84 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = ED919F8D2C3DFA0E00559D84 /* GoogleService-Info.plist */; };
+		EDA65A372C0299D5009B2F80 /* MotionDataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDA65A362C0299D5009B2F80 /* MotionDataManager.swift */; };
+		EDA65A3A2C029D15009B2F80 /* SQLite in Frameworks */ = {isa = PBXBuildFile; productRef = EDA65A392C029D15009B2F80 /* SQLite */; };
+		EDA68D692BCD860900043CBA /* WatchIMUApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDA68D682BCD860900043CBA /* WatchIMUApp.swift */; };
+		EDA68D6B2BCD860900043CBA /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDA68D6A2BCD860900043CBA /* ContentView.swift */; };
+		EDA68D6D2BCD860A00043CBA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EDA68D6C2BCD860A00043CBA /* Assets.xcassets */; };
+		EDA68D702BCD860A00043CBA /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EDA68D6F2BCD860A00043CBA /* Preview Assets.xcassets */; };
+		EDA68D732BCD860A00043CBA /* WatchIMU Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = EDA68D662BCD860900043CBA /* WatchIMU Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		EDC28C182C065B2800683509 /* NumberInputView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDC28C172C065B2800683509 /* NumberInputView.swift */; };
+		EDF4C9872BC4979400B03630 /* StartScreenController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDF4C9862BC4979400B03630 /* StartScreenController.swift */; };
+		EDF4DE632BBA0D7B00411F6F /* BLEManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDF4DE622BBA0D7B00411F6F /* BLEManager.swift */; };
+		EDF4DE662BBA0DEE00411F6F /* CoreBluetoothMock in Frameworks */ = {isa = PBXBuildFile; productRef = EDF4DE652BBA0DEE00411F6F /* CoreBluetoothMock */; };
+		EDF4DE692BBA32DE00411F6F /* CBUUIDs.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDF4DE682BBA32DE00411F6F /* CBUUIDs.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		EDA68D712BCD860A00043CBA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C3C920012AF4B6680023C272 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = EDA68D652BCD860900043CBA;
+			remoteInfo = "WatchIMU Watch App";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		EDA68D742BCD860A00043CBA /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				EDA68D732BCD860A00043CBA /* WatchIMU Watch App.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		5830697FED273BAE8EE6644C /* Pods-Health.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Health.release.xcconfig"; path = "Target Support Files/Pods-Health/Pods-Health.release.xcconfig"; sourceTree = "<group>"; };
+		59F46902E09A3C7F10222AE8 /* Pods-Health.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Health.debug.xcconfig"; path = "Target Support Files/Pods-Health/Pods-Health.debug.xcconfig"; sourceTree = "<group>"; };
+		B145C82B507FE3F6661EB23B /* libPods-Health.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Health.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		C378E8042B18372800A2E3F4 /* AccelerometerDataCollector.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AccelerometerDataCollector.swift; sourceTree = "<group>"; };
+		C38A11882AF639CE00B931F5 /* Health-Bridging-Header.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "Health-Bridging-Header.h"; sourceTree = "<group>"; };
+		C3C920092AF4B6680023C272 /* Health.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Health.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C3C9200C2AF4B6680023C272 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		C3C920152AF4B66A0023C272 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C3C920182AF4B66A0023C272 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Launch.storyboard; sourceTree = "<group>"; };
+		C3C9201A2AF4B66A0023C272 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		C3C920202AF4B8350023C272 /* Health.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Health.entitlements; sourceTree = "<group>"; };
+		C3C920212AF4C08D0023C272 /* Utils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Utils.swift; sourceTree = "<group>"; };
+		ED6ACFD22B90E3AB0038673D /* HomeViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = HomeViewController.swift; sourceTree = "<group>"; };
+		ED6ACFD42B90E42F0038673D /* BluetoothViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BluetoothViewController.swift; sourceTree = "<group>"; };
+		ED6E5F922BD1AFDA00905465 /* RunningBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunningBuffer.swift; sourceTree = "<group>"; };
+		ED8DB5C12BF7B4A800A29CE5 /* MotionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionManager.swift; sourceTree = "<group>"; };
+		ED919F8D2C3DFA0E00559D84 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "../../../../../../../Downloads/GoogleService-Info.plist"; sourceTree = "<group>"; };
+		EDA65A362C0299D5009B2F80 /* MotionDataManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MotionDataManager.swift; sourceTree = "<group>"; };
+		EDA68D662BCD860900043CBA /* WatchIMU Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "WatchIMU Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		EDA68D682BCD860900043CBA /* WatchIMUApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchIMUApp.swift; sourceTree = "<group>"; };
+		EDA68D6A2BCD860900043CBA /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		EDA68D6C2BCD860A00043CBA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		EDA68D6F2BCD860A00043CBA /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		EDC28C172C065B2800683509 /* NumberInputView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberInputView.swift; sourceTree = "<group>"; };
+		EDF2FB592C124BB400C3E89A /* HealthRelease.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HealthRelease.entitlements; sourceTree = "<group>"; };
+		EDF4C9862BC4979400B03630 /* StartScreenController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartScreenController.swift; sourceTree = "<group>"; };
+		EDF4DE622BBA0D7B00411F6F /* BLEManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BLEManager.swift; sourceTree = "<group>"; };
+		EDF4DE682BBA32DE00411F6F /* CBUUIDs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CBUUIDs.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C3C920062AF4B6680023C272 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ED7F482D2C090154009B7782 /* FirebaseVertexAI-Preview in Frameworks */,
+				ED7F48212C090154009B7782 /* FirebaseMessaging in Frameworks */,
+				EDF4DE662BBA0DEE00411F6F /* CoreBluetoothMock in Frameworks */,
+				ED7F48132C090154009B7782 /* FirebaseFirestoreSwift in Frameworks */,
+				ED7F47FD2C090154009B7782 /* FirebaseAnalyticsWithoutAdIdSupport in Frameworks */,
+				ED7F48152C090154009B7782 /* FirebaseFunctions in Frameworks */,
+				B4AC4012B997FBD55480FE98 /* libPods-Health.a in Frameworks */,
+				ED7F47F72C090154009B7782 /* FirebaseAnalytics in Frameworks */,
+				ED7F48032C090154009B7782 /* FirebaseAuth in Frameworks */,
+				ED7F480D2C090154009B7782 /* FirebaseDynamicLinks in Frameworks */,
+				ED7F48072C090154009B7782 /* FirebaseCrashlytics in Frameworks */,
+				ED7F481F2C090154009B7782 /* FirebaseMLModelDownloader in Frameworks */,
+				ED7F480B2C090154009B7782 /* FirebaseDatabaseSwift in Frameworks */,
+				ED7F480F2C090154009B7782 /* FirebaseFirestore in Frameworks */,
+				ED7F481D2C090154009B7782 /* FirebaseInstallations in Frameworks */,
+				ED7F48172C090154009B7782 /* FirebaseFunctionsCombine-Community in Frameworks */,
+				ED7F48112C090154009B7782 /* FirebaseFirestoreCombine-Community in Frameworks */,
+				ED7F48092C090154009B7782 /* FirebaseDatabase in Frameworks */,
+				ED7F48232C090154009B7782 /* FirebasePerformance in Frameworks */,
+				ED7F47FF2C090154009B7782 /* FirebaseAppCheck in Frameworks */,
+				ED7F47F92C090154009B7782 /* FirebaseAnalyticsOnDeviceConversion in Frameworks */,
+				ED7F481B2C090154009B7782 /* FirebaseInAppMessagingSwift-Beta in Frameworks */,
+				ED7F48272C090154009B7782 /* FirebaseRemoteConfigSwift in Frameworks */,
+				ED7F47FB2C090154009B7782 /* FirebaseAnalyticsSwift in Frameworks */,
+				ED7F48012C090154009B7782 /* FirebaseAppDistribution-Beta in Frameworks */,
+				ED7F48252C090154009B7782 /* FirebaseRemoteConfig in Frameworks */,
+				ED7F48292C090154009B7782 /* FirebaseStorage in Frameworks */,
+				ED7F48052C090154009B7782 /* FirebaseAuthCombine-Community in Frameworks */,
+				ED7F482B2C090154009B7782 /* FirebaseStorageCombine-Community in Frameworks */,
+				ED7F48192C090154009B7782 /* FirebaseInAppMessaging-Beta in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EDA68D632BCD860900043CBA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EDA65A3A2C029D15009B2F80 /* SQLite in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		5A8091B15F7FF6448BE8462F /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				B145C82B507FE3F6661EB23B /* libPods-Health.a */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		8E55B4B3E3AAF7C4838B92E2 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				59F46902E09A3C7F10222AE8 /* Pods-Health.debug.xcconfig */,
+				5830697FED273BAE8EE6644C /* Pods-Health.release.xcconfig */,
+			);
+			path = Pods;
+			sourceTree = "<group>";
+		};
+		C378E8032B18372800A2E3F4 /* DataCollectors */ = {
+			isa = PBXGroup;
+			children = (
+				C378E8042B18372800A2E3F4 /* AccelerometerDataCollector.swift */,
+			);
+			path = DataCollectors;
+			sourceTree = "<group>";
+		};
+		C3C920002AF4B6680023C272 = {
+			isa = PBXGroup;
+			children = (
+				C3C9200B2AF4B6680023C272 /* Health */,
+				EDA68D672BCD860900043CBA /* WatchIMU Watch App */,
+				C3C9200A2AF4B6680023C272 /* Products */,
+				8E55B4B3E3AAF7C4838B92E2 /* Pods */,
+				5A8091B15F7FF6448BE8462F /* Frameworks */,
+			);
+			sourceTree = "<group>";
+		};
+		C3C9200A2AF4B6680023C272 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C3C920092AF4B6680023C272 /* Health.app */,
+				EDA68D662BCD860900043CBA /* WatchIMU Watch App.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		C3C9200B2AF4B6680023C272 /* Health */ = {
+			isa = PBXGroup;
+			children = (
+				ED919F8D2C3DFA0E00559D84 /* GoogleService-Info.plist */,
+				EDF2FB592C124BB400C3E89A /* HealthRelease.entitlements */,
+				EDF4DE672BBA32C400411F6F /* Model */,
+				EDF4DE612BBA0D6A00411F6F /* Bluetooth */,
+				ED6ACFD22B90E3AB0038673D /* HomeViewController.swift */,
+				EDF4C9862BC4979400B03630 /* StartScreenController.swift */,
+				C378E8032B18372800A2E3F4 /* DataCollectors */,
+				C3C920202AF4B8350023C272 /* Health.entitlements */,
+				C3C920212AF4C08D0023C272 /* Utils.swift */,
+				C3C9200C2AF4B6680023C272 /* AppDelegate.swift */,
+				C3C920152AF4B66A0023C272 /* Assets.xcassets */,
+				C3C920172AF4B66A0023C272 /* Launch.storyboard */,
+				C3C9201A2AF4B66A0023C272 /* Info.plist */,
+				C38A11882AF639CE00B931F5 /* Health-Bridging-Header.h */,
+				ED6ACFD42B90E42F0038673D /* BluetoothViewController.swift */,
+			);
+			path = Health;
+			sourceTree = "<group>";
+		};
+		EDA68D672BCD860900043CBA /* WatchIMU Watch App */ = {
+			isa = PBXGroup;
+			children = (
+				EDA65A362C0299D5009B2F80 /* MotionDataManager.swift */,
+				EDA68D682BCD860900043CBA /* WatchIMUApp.swift */,
+				EDA68D6A2BCD860900043CBA /* ContentView.swift */,
+				EDA68D6C2BCD860A00043CBA /* Assets.xcassets */,
+				EDA68D6E2BCD860A00043CBA /* Preview Content */,
+				ED6E5F922BD1AFDA00905465 /* RunningBuffer.swift */,
+				ED8DB5C12BF7B4A800A29CE5 /* MotionManager.swift */,
+				EDC28C172C065B2800683509 /* NumberInputView.swift */,
+			);
+			path = "WatchIMU Watch App";
+			sourceTree = "<group>";
+		};
+		EDA68D6E2BCD860A00043CBA /* Preview Content */ = {
+			isa = PBXGroup;
+			children = (
+				EDA68D6F2BCD860A00043CBA /* Preview Assets.xcassets */,
+			);
+			path = "Preview Content";
+			sourceTree = "<group>";
+		};
+		EDF4DE612BBA0D6A00411F6F /* Bluetooth */ = {
+			isa = PBXGroup;
+			children = (
+				EDF4DE622BBA0D7B00411F6F /* BLEManager.swift */,
+			);
+			path = Bluetooth;
+			sourceTree = "<group>";
+		};
+		EDF4DE672BBA32C400411F6F /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				EDF4DE682BBA32DE00411F6F /* CBUUIDs.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C3C920082AF4B6680023C272 /* Health */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C3C9201D2AF4B66A0023C272 /* Build configuration list for PBXNativeTarget "Health" */;
+			buildPhases = (
+				359CE45C05FA6C6C4B5489B5 /* [CP] Check Pods Manifest.lock */,
+				C3C920052AF4B6680023C272 /* Sources */,
+				C3C920062AF4B6680023C272 /* Frameworks */,
+				C3C920072AF4B6680023C272 /* Resources */,
+				EDA68D742BCD860A00043CBA /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EDA68D722BCD860A00043CBA /* PBXTargetDependency */,
+			);
+			name = Health;
+			packageProductDependencies = (
+				EDF4DE652BBA0DEE00411F6F /* CoreBluetoothMock */,
+				ED7F47F62C090154009B7782 /* FirebaseAnalytics */,
+				ED7F47F82C090154009B7782 /* FirebaseAnalyticsOnDeviceConversion */,
+				ED7F47FA2C090154009B7782 /* FirebaseAnalyticsSwift */,
+				ED7F47FC2C090154009B7782 /* FirebaseAnalyticsWithoutAdIdSupport */,
+				ED7F47FE2C090154009B7782 /* FirebaseAppCheck */,
+				ED7F48002C090154009B7782 /* FirebaseAppDistribution-Beta */,
+				ED7F48022C090154009B7782 /* FirebaseAuth */,
+				ED7F48042C090154009B7782 /* FirebaseAuthCombine-Community */,
+				ED7F48062C090154009B7782 /* FirebaseCrashlytics */,
+				ED7F48082C090154009B7782 /* FirebaseDatabase */,
+				ED7F480A2C090154009B7782 /* FirebaseDatabaseSwift */,
+				ED7F480C2C090154009B7782 /* FirebaseDynamicLinks */,
+				ED7F480E2C090154009B7782 /* FirebaseFirestore */,
+				ED7F48102C090154009B7782 /* FirebaseFirestoreCombine-Community */,
+				ED7F48122C090154009B7782 /* FirebaseFirestoreSwift */,
+				ED7F48142C090154009B7782 /* FirebaseFunctions */,
+				ED7F48162C090154009B7782 /* FirebaseFunctionsCombine-Community */,
+				ED7F48182C090154009B7782 /* FirebaseInAppMessaging-Beta */,
+				ED7F481A2C090154009B7782 /* FirebaseInAppMessagingSwift-Beta */,
+				ED7F481C2C090154009B7782 /* FirebaseInstallations */,
+				ED7F481E2C090154009B7782 /* FirebaseMLModelDownloader */,
+				ED7F48202C090154009B7782 /* FirebaseMessaging */,
+				ED7F48222C090154009B7782 /* FirebasePerformance */,
+				ED7F48242C090154009B7782 /* FirebaseRemoteConfig */,
+				ED7F48262C090154009B7782 /* FirebaseRemoteConfigSwift */,
+				ED7F48282C090154009B7782 /* FirebaseStorage */,
+				ED7F482A2C090154009B7782 /* FirebaseStorageCombine-Community */,
+				ED7F482C2C090154009B7782 /* FirebaseVertexAI-Preview */,
+			);
+			productName = Health;
+			productReference = C3C920092AF4B6680023C272 /* Health.app */;
+			productType = "com.apple.product-type.application";
+		};
+		EDA68D652BCD860900043CBA /* WatchIMU Watch App */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EDA68D772BCD860A00043CBA /* Build configuration list for PBXNativeTarget "WatchIMU Watch App" */;
+			buildPhases = (
+				EDA68D622BCD860900043CBA /* Sources */,
+				EDA68D632BCD860900043CBA /* Frameworks */,
+				EDA68D642BCD860900043CBA /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "WatchIMU Watch App";
+			packageProductDependencies = (
+				EDA65A392C029D15009B2F80 /* SQLite */,
+			);
+			productName = "WatchIMU Watch App";
+			productReference = EDA68D662BCD860900043CBA /* WatchIMU Watch App.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C3C920012AF4B6680023C272 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					C3C920082AF4B6680023C272 = {
+						CreatedOnToolsVersion = 14.3;
+						LastSwiftMigration = 1430;
+					};
+					EDA68D652BCD860900043CBA = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = C3C920042AF4B6680023C272 /* Build configuration list for PBXProject "Health" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = C3C920002AF4B6680023C272;
+			packageReferences = (
+				EDF4DE642BBA0DEE00411F6F /* XCRemoteSwiftPackageReference "IOS-CoreBluetooth-Mock" */,
+				EDA65A382C029D15009B2F80 /* XCRemoteSwiftPackageReference "SQLite.swift" */,
+				ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+			);
+			productRefGroup = C3C9200A2AF4B6680023C272 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C3C920082AF4B6680023C272 /* Health */,
+				EDA68D652BCD860900043CBA /* WatchIMU Watch App */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C3C920072AF4B6680023C272 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C3C920192AF4B66A0023C272 /* Launch.storyboard in Resources */,
+				C3C920162AF4B66A0023C272 /* Assets.xcassets in Resources */,
+				ED919F8E2C3DFA0E00559D84 /* GoogleService-Info.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EDA68D642BCD860900043CBA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EDA68D702BCD860A00043CBA /* Preview Assets.xcassets in Resources */,
+				EDA68D6D2BCD860A00043CBA /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		359CE45C05FA6C6C4B5489B5 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-Health-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C3C920052AF4B6680023C272 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EDF4DE632BBA0D7B00411F6F /* BLEManager.swift in Sources */,
+				EDF4DE692BBA32DE00411F6F /* CBUUIDs.swift in Sources */,
+				C378E8052B18372800A2E3F4 /* AccelerometerDataCollector.swift in Sources */,
+				ED6ACFD52B90E42F0038673D /* BluetoothViewController.swift in Sources */,
+				C3C9200D2AF4B6680023C272 /* AppDelegate.swift in Sources */,
+				C3C920222AF4C08D0023C272 /* Utils.swift in Sources */,
+				EDF4C9872BC4979400B03630 /* StartScreenController.swift in Sources */,
+				ED6ACFD32B90E3AB0038673D /* HomeViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EDA68D622BCD860900043CBA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				ED6E5F932BD1AFDA00905465 /* RunningBuffer.swift in Sources */,
+				EDA68D6B2BCD860900043CBA /* ContentView.swift in Sources */,
+				EDA68D692BCD860900043CBA /* WatchIMUApp.swift in Sources */,
+				EDC28C182C065B2800683509 /* NumberInputView.swift in Sources */,
+				EDA65A372C0299D5009B2F80 /* MotionDataManager.swift in Sources */,
+				ED8DB5C22BF7B4A800A29CE5 /* MotionManager.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		EDA68D722BCD860A00043CBA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = EDA68D652BCD860900043CBA /* WatchIMU Watch App */;
+			targetProxy = EDA68D712BCD860A00043CBA /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		C3C920172AF4B66A0023C272 /* Launch.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				C3C920182AF4B66A0023C272 /* Base */,
+			);
+			name = Launch.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		C3C9201B2AF4B66A0023C272 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		C3C9201C2AF4B66A0023C272 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		C3C9201E2AF4B66A0023C272 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 59F46902E09A3C7F10222AE8 /* Pods-Health.debug.xcconfig */;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Health/Health.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 36227M38QG;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Health/Info.plist;
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "We will use Bluetooth to connect with the e-cigarette monitoring device.";
+				INFOPLIST_KEY_NSBluetoothPeripheralUsageDescription = "We will use Bluetooth to connect with the e-cigarette monitoring device.";
+				INFOPLIST_KEY_NSCalendarsUsageDescription = "We will read calendar events for research purposes.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Privacy - Health Share Usage Description";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Privacy - Health Update Usage Description";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Privacy - Location When In Use Usage Description";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Privacy - Motion Usage Description";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = Launch;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.yiyangwang.SmokingResearch;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "Health/Health-Bridging-Header.h";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C3C9201F2AF4B66A0023C272 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5830697FED273BAE8EE6644C /* Pods-Health.release.xcconfig */;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_ENTITLEMENTS = Health/HealthRelease.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 36227M38QG;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Health/Info.plist;
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "We will use Bluetooth to connect with the e-cigarette monitoring device.";
+				INFOPLIST_KEY_NSBluetoothPeripheralUsageDescription = "We will use Bluetooth to connect with the e-cigarette monitoring device.";
+				INFOPLIST_KEY_NSCalendarsUsageDescription = "We will read calendar events for research purposes.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Privacy - Health Share Usage Description";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Privacy - Health Update Usage Description";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Privacy - Location When In Use Usage Description";
+				INFOPLIST_KEY_NSMotionUsageDescription = "Privacy - Motion Usage Description";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = Launch;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.yiyangwang.SmokingResearch;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "Health/Health-Bridging-Header.h";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		EDA68D752BCD860A00043CBA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"WatchIMU Watch App/Preview Content\"";
+				DEVELOPMENT_TEAM = 36227M38QG;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = WatchIMU;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.example.yiyangwang.SmokingResearch;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.yiyangwang.SmokingResearch.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		EDA68D762BCD860A00043CBA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "\"WatchIMU Watch App/Preview Content\"";
+				DEVELOPMENT_TEAM = 36227M38QG;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = WatchIMU;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.example.yiyangwang.SmokingResearch;
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.yiyangwang.SmokingResearch.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C3C920042AF4B6680023C272 /* Build configuration list for PBXProject "Health" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C3C9201B2AF4B66A0023C272 /* Debug */,
+				C3C9201C2AF4B66A0023C272 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C3C9201D2AF4B66A0023C272 /* Build configuration list for PBXNativeTarget "Health" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C3C9201E2AF4B66A0023C272 /* Debug */,
+				C3C9201F2AF4B66A0023C272 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		EDA68D772BCD860A00043CBA /* Build configuration list for PBXNativeTarget "WatchIMU Watch App" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EDA68D752BCD860A00043CBA /* Debug */,
+				EDA68D762BCD860A00043CBA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 10.27.0;
+			};
+		};
+		EDA65A382C029D15009B2F80 /* XCRemoteSwiftPackageReference "SQLite.swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/stephencelis/SQLite.swift.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.15.3;
+			};
+		};
+		EDF4DE642BBA0DEE00411F6F /* XCRemoteSwiftPackageReference "IOS-CoreBluetooth-Mock" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/NordicSemiconductor/IOS-CoreBluetooth-Mock.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.18.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		ED7F47F62C090154009B7782 /* FirebaseAnalytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalytics;
+		};
+		ED7F47F82C090154009B7782 /* FirebaseAnalyticsOnDeviceConversion */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalyticsOnDeviceConversion;
+		};
+		ED7F47FA2C090154009B7782 /* FirebaseAnalyticsSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalyticsSwift;
+		};
+		ED7F47FC2C090154009B7782 /* FirebaseAnalyticsWithoutAdIdSupport */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalyticsWithoutAdIdSupport;
+		};
+		ED7F47FE2C090154009B7782 /* FirebaseAppCheck */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAppCheck;
+		};
+		ED7F48002C090154009B7782 /* FirebaseAppDistribution-Beta */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = "FirebaseAppDistribution-Beta";
+		};
+		ED7F48022C090154009B7782 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		ED7F48042C090154009B7782 /* FirebaseAuthCombine-Community */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = "FirebaseAuthCombine-Community";
+		};
+		ED7F48062C090154009B7782 /* FirebaseCrashlytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseCrashlytics;
+		};
+		ED7F48082C090154009B7782 /* FirebaseDatabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseDatabase;
+		};
+		ED7F480A2C090154009B7782 /* FirebaseDatabaseSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseDatabaseSwift;
+		};
+		ED7F480C2C090154009B7782 /* FirebaseDynamicLinks */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseDynamicLinks;
+		};
+		ED7F480E2C090154009B7782 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		ED7F48102C090154009B7782 /* FirebaseFirestoreCombine-Community */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = "FirebaseFirestoreCombine-Community";
+		};
+		ED7F48122C090154009B7782 /* FirebaseFirestoreSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestoreSwift;
+		};
+		ED7F48142C090154009B7782 /* FirebaseFunctions */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFunctions;
+		};
+		ED7F48162C090154009B7782 /* FirebaseFunctionsCombine-Community */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = "FirebaseFunctionsCombine-Community";
+		};
+		ED7F48182C090154009B7782 /* FirebaseInAppMessaging-Beta */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = "FirebaseInAppMessaging-Beta";
+		};
+		ED7F481A2C090154009B7782 /* FirebaseInAppMessagingSwift-Beta */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = "FirebaseInAppMessagingSwift-Beta";
+		};
+		ED7F481C2C090154009B7782 /* FirebaseInstallations */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseInstallations;
+		};
+		ED7F481E2C090154009B7782 /* FirebaseMLModelDownloader */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMLModelDownloader;
+		};
+		ED7F48202C090154009B7782 /* FirebaseMessaging */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseMessaging;
+		};
+		ED7F48222C090154009B7782 /* FirebasePerformance */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebasePerformance;
+		};
+		ED7F48242C090154009B7782 /* FirebaseRemoteConfig */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseRemoteConfig;
+		};
+		ED7F48262C090154009B7782 /* FirebaseRemoteConfigSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseRemoteConfigSwift;
+		};
+		ED7F48282C090154009B7782 /* FirebaseStorage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseStorage;
+		};
+		ED7F482A2C090154009B7782 /* FirebaseStorageCombine-Community */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = "FirebaseStorageCombine-Community";
+		};
+		ED7F482C2C090154009B7782 /* FirebaseVertexAI-Preview */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = "FirebaseVertexAI-Preview";
+		};
+		EDA65A392C029D15009B2F80 /* SQLite */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EDA65A382C029D15009B2F80 /* XCRemoteSwiftPackageReference "SQLite.swift" */;
+			productName = SQLite;
+		};
+		EDF4DE652BBA0DEE00411F6F /* CoreBluetoothMock */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = EDF4DE642BBA0DEE00411F6F /* XCRemoteSwiftPackageReference "IOS-CoreBluetooth-Mock" */;
+			productName = CoreBluetoothMock;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = C3C920012AF4B6680023C272 /* Project object */;
+}
