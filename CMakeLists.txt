@@ -4,4 +4,4 @@ find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(untitled)
 
 target_sources(app PRIVATE src/main.c)
-
+# set(DTC_OVERLAY_FILE board.overlay)

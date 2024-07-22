@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdint.h>
+#include <zephyr/drivers/i2c.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/drivers/gpio.h>
@@ -17,6 +18,8 @@
 #define Transfer_every_MSEC 20                                          // ble data transfer time in milliseconds
 #define No_Touch_activity_thres_MSEC  30000                              // 30 seconds of no touch activity before power off
 
+#define LED                   24                                        //38 on ANNA and 24 on NRF52832
+
 
 #define CURRENT               28                                        //28 on ANNA and 28 on NRF52832 (adc enabled pin)
 #define SIGNAL                31                                        //25 on ANNA and 31 on NRF52832
@@ -29,6 +32,15 @@
 #define IMU_SDA               14                                        //13 on ANNA and 14 on NRF52832
 #define IMU_INT               4                                         //24 on ANNA and 4 on NRF52832
 #define IMU_INT2              22                                        //36 on ANNA and 26 on NRF52832
+
+#define UART_TX               3                                         //19 on ANNA and 3 on NRF52832
+#define UART_RX               2                                         //20 on ANNA and 2 on NRF52832
+
+
+#define IMU_I2C_ADDR 0x68 // I2C address of the IMU
+#define PWR_MGMT0_REG 0x1F // Power management register of the IMU
+#define POWER_DOWN_CMD 0x00 // Reserved bits set to 0, gyro and accel off
+
 //---------------------------------------------------------------------------
 
 #define ADC_RESOLUTION 14
@@ -56,6 +68,8 @@ volatile bool ble_ready;
 const struct device *gpio_dev;
 struct k_work_delayable touch_monitor_work;
 
+const struct device *i2c_dev;
+const struct device *uart_dev;  // change the pins in the overlay file to match the hardware pins
 
 // ----------------------------------------------------ADC Setup----------------------------------------------
 
@@ -205,6 +219,19 @@ static struct bt_conn_cb conn_callbacks = {
 // ---------------------------------------------------------------------------------------------------------
 
 
+
+
+int power_down_imu(const struct device *i2c_dev) {
+    return i2c_reg_write_byte(i2c_dev, IMU_I2C_ADDR, PWR_MGMT0_REG, POWER_DOWN_CMD);
+}
+
+
+// int power_down_imu(const struct device *i2c_dev) {
+//     uint8_t power_down_cmd = POWER_DOWN_CMD;
+//     uint8_t tx_buf[2] = {PWR_MGMT0_REG, power_down_cmd};
+//     return i2c_write(i2c_dev, tx_buf, sizeof(tx_buf), IMU_I2C_ADDR);
+// }
+
 void update_and_notify_sensor_data(struct k_timer *dummy)
 {
     k_work_submit(&touch_monitor_work.work);
@@ -259,8 +286,9 @@ K_WORK_DELAYABLE_DEFINE(touch_monitor_work, transfer_data_sleep);
 
 
 
+
 int main(void)
-{
+{   
     gpio_dev = DEVICE_DT_GET(DT_NODELABEL(gpio0));
     if (!gpio_dev) {
         LOG_ERR("Failed to get binding for GPIO device");
@@ -296,6 +324,20 @@ int main(void)
         LOG_INF("Advertising failed");
         return err;
     }
+
+    i2c_dev = DEVICE_DT_GET(DT_NODELABEL(i2c0));
+    if (!i2c_dev) {
+        LOG_ERR("Failed to get I2C device");
+        return -1;
+    }
+    
+    int ret_pow = power_down_imu(i2c_dev);
+    if (ret_pow) {
+        LOG_ERR("Failed to power down IMU (err %d)", ret_pow);
+        // return ret_pow;
+    }
+
+    
 
     bt_conn_cb_register(&conn_callbacks);
     k_timer_start(&my_timer, K_MSEC(Transfer_every_MSEC), K_MSEC(Transfer_every_MSEC));          
