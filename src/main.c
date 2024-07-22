@@ -24,7 +24,6 @@
 #define TOUCH_MODE            19                                        //35 on ANNA and 19 on NRF52832
 
 
-//----------------------------(--only available/used in v4)-------------------   
 #define CURRENT_PWR           30                                        //26 on ANNA and 30 on NRF52832 (enable digitally to power the current sensor)
 #define IMU_SCL               5                                         //23 on ANNA and 5 on NRF52832
 #define IMU_SDA               14                                        //13 on ANNA and 14 on NRF52832
@@ -221,6 +220,8 @@ void setup_touch_sensor_interrupt(void)
 
 static void transfer_data_sleep(struct k_work *work)
 {
+    gpio_pin_set(gpio_dev,CURRENT_PWR, 1); //Turn on the current sensor
+
     static int above_threshold_counter = 0;
 
     int ret = adc_read(adc_dev, &sequence);
@@ -228,6 +229,9 @@ static void transfer_data_sleep(struct k_work *work)
         LOG_ERR("ADC read failed (err %d)", ret);
     }
     sensor_data.current_sensor = adc_buffer[0];
+
+    gpio_pin_set(gpio_dev,CURRENT_PWR, 0); //Turn off the current sensor
+
 
     int touch_sensor_value = gpio_pin_get(gpio_dev, TOUCH);
     sensor_data.touch_sensor = touch_sensor_value ? 1 : 0;
@@ -264,6 +268,9 @@ int main(void)
     }
 
     gpio_pin_configure(gpio_dev,TOUCH, GPIO_INPUT);
+    gpio_pin_configure(gpio_dev,CURRENT_PWR, GPIO_INPUT);
+
+    
 
     adc_dev = DEVICE_DT_GET(DT_NODELABEL(adc));
     if (!adc_dev) {
