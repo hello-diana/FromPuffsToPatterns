@@ -15,7 +15,7 @@
 #include <zephyr/bluetooth/uuid.h>
 #include <zephyr/bluetooth/bluetooth.h>
 
-#define Transfer_every_MSEC 1000                                          //ble data transfer time in milliseconds
+#define Transfer_every_MSEC 20                                          //ble data transfer time in milliseconds
 #define No_Touch_activity_thres_MSEC  30000                             //30 seconds of no touch activity before power off
 
 #define LED                   24                                        //38 on ANNA and 24 on NRF52832
@@ -45,7 +45,7 @@
 
 #define ADC_RESOLUTION 12
 #define ADC_GAIN ADC_GAIN_1_6
-#define ADC_REFERENCE ADC_REF_INTERNAL                                  //Internal reference voltage (0.6V) 
+#define ADC_REFERENCE ADC_REF_INTERNAL                                  //Internal reference voltage (0.6V) - using the internal reference voltage to measure the current sensor output instead of vdd because their might be a voltage fluctuation in the vdd
 #define ADC_CHANNEL_ID 4
 #define ADC_PORT SAADC_CH_PSELN_PSELN_AnalogInput4                       //AIN4 represents the current sensor (p.028)
 #define ADC_BUFFER_SIZE 1
@@ -56,8 +56,8 @@
 #define BT_UUID_MY_CUSTOM_CHR BT_UUID_DECLARE_128(BT_UUID_MY_CUSTOM_CHR_VAL)
 
 typedef struct __attribute__((packed)) {
-    int16_t touch_sensor : 1;
-    int16_t current_sensor : 15;
+    uint16_t touch_sensor : 1;
+    uint16_t current_sensor : 15;
     
 } sensor_data_t;
 
@@ -219,7 +219,18 @@ static struct bt_conn_cb conn_callbacks = {
 // ---------------------------------------------------------------------------------------------------------
 
 
+static uint16_t conversion_to_volts(int16_t adc_value)
+{   
+        int adc_gain = 6;              // ADC_GAIN_1_6 corresponds to a gain of 1/6
+        int adc_reference = 600;    // Internal reference voltage (0.6V) in millivolts
 
+
+    if (adc_value < 0) {
+        return 0;
+    }
+    uint32_t mv = adc_value;
+    return (uint16_t) ( (mv * adc_reference * adc_gain) /  (1 << ADC_RESOLUTION) );
+}
 
 void update_and_notify_sensor_data(struct k_timer *dummy)
 {
@@ -244,7 +255,10 @@ static void transfer_data_sleep(struct k_work *work)
     if (ret) {
         LOG_ERR("ADC read failed (err %d)", ret);
     }
-    sensor_data.current_sensor = adc_buffer[0];
+    uint16_t adc_value = conversion_to_volts(adc_buffer[0]);
+    
+    sensor_data.current_sensor = adc_value;
+
 
     gpio_pin_set(gpio_dev,CURRENT_PWR, 0); //Turn off the current sensor
 
@@ -266,7 +280,7 @@ static void transfer_data_sleep(struct k_work *work)
         above_threshold_counter = 0;
     }
 
-    bt_gatt_notify(NULL, &my_custom_service.attrs[1], &sensor_data, sizeof(sensor_data));
+    bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data)); //data sent is in the form of unsigned little endian (choose this format to read the data in the correct order in the mobile app)
 }
 
 
