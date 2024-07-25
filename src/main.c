@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <stdint.h>
-#include <zephyr/drivers/i2c.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/drivers/gpio.h>
@@ -9,6 +8,7 @@
 #include <zephyr/pm/state.h>
 #include <zephyr/pm/device.h>
 #include <zephyr/pm/policy.h>
+#include <zephyr/drivers/i2c.h>
 #include <zephyr/sys/poweroff.h>
 #include <zephyr/bluetooth/conn.h>
 #include <zephyr/bluetooth/gatt.h>
