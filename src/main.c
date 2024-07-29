@@ -15,7 +15,7 @@
 #include <zephyr/bluetooth/uuid.h>
 #include <zephyr/bluetooth/bluetooth.h>
 
-#define Transfer_every_MSEC 20                                          //ble data transfer time in milliseconds
+#define Transfer_every_MSEC 20                                          //data collection every 20ms
 #define No_Touch_activity_thres_MSEC  30000                             //30 seconds of no touch activity before power off
 
 #define LED                   24                                        //38 on ANNA and 24 on NRF52832
@@ -56,8 +56,7 @@
 #define BT_UUID_MY_CUSTOM_CHR BT_UUID_DECLARE_128(BT_UUID_MY_CUSTOM_CHR_VAL)
 
 typedef struct __attribute__((packed)) {
-    uint16_t touch_sensor : 1;
-    uint16_t current_sensor : 15;
+    uint8_t puff : 1;
     
 } sensor_data_t;
 
@@ -254,7 +253,7 @@ static uint16_t read_from_adc(void)
     gpio_pin_set(gpio_dev,CURRENT_PWR, 0); //Turn off the current sensor
 
 
-    sensor_data.current_sensor = adc_value;
+    // sensor_data.current_sensor = adc_value;
 
     return adc_value;
 
@@ -263,74 +262,70 @@ static uint16_t read_from_adc(void)
 
 static void transfer_data_sleep(struct k_work *work)
 {
-    gpio_pin_set(gpio_dev,LED, 1);
-    int adc_base_value = 1000; //Value to be set based on the current sensor floating pin as 0V
-    int puff_detected = 0;
+    gpio_pin_set(gpio_dev, LED, 1);
 
-    // if !debouncing- using led signal
-
-    
-    
-
-    static int above_threshold_counter = 0; // retain the value of the counter between function calls
+    static int above_threshold_counter = 0; // Retain value between function calls
+    static bool last_state = false; // Track  the last state 
+    const int adc_base_value = 1000; // Set based on the current sensor floating pin as 0V
 
     int ret = adc_read(adc_dev, &sequence);
     if (ret) {
         LOG_ERR("ADC read failed (err %d)", ret);
+        return;
     }
 
     uint16_t adc_value = read_from_adc();
+    int puff_detected = (adc_value - adc_base_value > 0) ? 1 : 0;
 
-    if (adc_value - adc_base_value > 0) {
-        puff_detected=1;
-    }
-  
     int touch_sensor_value = gpio_pin_get(gpio_dev, TOUCH);
-    sensor_data.touch_sensor = touch_sensor_value ? 1 : 0;
-    touch_sensor_value = touch_sensor_value ? 1 : 0;
-
     
 
-    if ((puff_detected == 0 && touch_sensor_value == 0) ) {
+    if (puff_detected == 0 && touch_sensor_value == 0) {
         above_threshold_counter++;
-        if (above_threshold_counter >= (No_Touch_activity_thres_MSEC) / Transfer_every_MSEC) {
+        if (last_state) {
+            sensor_data.puff = 0;
+            bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));
+            last_state = false;
+        }
+
+        if (above_threshold_counter >= (No_Touch_activity_thres_MSEC / Transfer_every_MSEC)) {
             LOG_INF("Power off--[No activity detected]");
-            gpio_pin_set(gpio_dev,LED, 0);
+            gpio_pin_set(gpio_dev, LED, 0);
             setup_touch_sensor_interrupt();
             pm_device_action_run(gpio_dev, PM_DEVICE_ACTION_SUSPEND);
             sys_poweroff();
         }
-    }
+    } 
+
     else if (puff_detected == 0 && touch_sensor_value == 1) {
+        if (last_state) {
+            sensor_data.puff = 0;
+            bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));
+            last_state = false;
+        }
+
         above_threshold_counter = 0;
+        k_msleep(2000); // Wait for 2 seconds before checking again
 
-        while(puff_detected == 0 && touch_sensor_value == 1)
-        {
-            k_msleep(2000);                                 //2 seconds of delay before checking the sensor data again
-            adc_value = read_from_adc();
+    } 
 
-            if (adc_value - adc_base_value > 0) {
-                puff_detected=1;
-            }
-            
-            touch_sensor_value = gpio_pin_get(gpio_dev, TOUCH);
-            sensor_data.touch_sensor = touch_sensor_value ? 1 : 0;
-            bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data)); //data sent is in the form of unsigned little endian (choose this format to read the data in the correct order in the mobile app)
-
-        }      
-    }
-    
     else {
-
         above_threshold_counter = 0;
-        bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data)); //data sent is in the form of unsigned little endian (choose this format to read the data in the correct order in the mobile app)
+        if (!last_state) {
+            sensor_data.puff = 1;
+            bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));
+            last_state = true;
+        }
+        
     }
-
 }
 
 
 K_TIMER_DEFINE(my_timer, update_and_notify_sensor_data, NULL);
 K_WORK_DELAYABLE_DEFINE(touch_monitor_work, transfer_data_sleep);
+
+
+
 
 
 
@@ -343,7 +338,7 @@ int main(void)
         return -1;
     }
 
-    gpio_pin_configure(gpio_dev,TOUCH, GPIO_INPUT|GPIO_PULL_DOWN);
+    gpio_pin_configure(gpio_dev,TOUCH, GPIO_INPUT);
     gpio_pin_configure(gpio_dev,CURRENT_PWR, GPIO_INPUT);
 
     gpio_pin_configure(gpio_dev,LED, GPIO_OUTPUT);
