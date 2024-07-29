@@ -221,7 +221,7 @@ static struct bt_conn_cb conn_callbacks = {
 static uint16_t conversion_to_volts(int16_t adc_value)
 {   
         int adc_gain = 6;              // ADC_GAIN_1_6 corresponds to a gain of 1/6
-        int adc_reference = 600;    // Internal reference voltage (0.6V) in millivolts
+        int adc_reference = 600;       // Internal reference voltage (0.6V) in millivolts
 
 
     if (adc_value < 0) {
@@ -251,12 +251,16 @@ static uint16_t read_from_adc(void)
     }
     uint16_t adc_value = conversion_to_volts(adc_buffer[0]);
     gpio_pin_set(gpio_dev,CURRENT_PWR, 0); //Turn off the current sensor
-
-
-    // sensor_data.current_sensor = adc_value;
-
     return adc_value;
 
+}
+
+static void enter_sleep_mode(void)
+{
+    gpio_pin_set(gpio_dev, LED, 0);
+    setup_touch_sensor_interrupt();
+    pm_device_action_run(gpio_dev, PM_DEVICE_ACTION_SUSPEND);
+    sys_poweroff();
 }
 
 
@@ -265,8 +269,8 @@ static void transfer_data_sleep(struct k_work *work)
     gpio_pin_set(gpio_dev, LED, 1);
 
     static int above_threshold_counter = 0; // Retain value between function calls
-    static bool last_state = false; // Track  the last state 
-    const int adc_base_value = 1000; // Set based on the current sensor floating pin as 0V
+    static bool last_state = false;         // Track  the last state 
+    const int adc_base_value = 800;        // Set based on the current sensor floating pin value
 
     int ret = adc_read(adc_dev, &sequence);
     if (ret) {
@@ -290,10 +294,7 @@ static void transfer_data_sleep(struct k_work *work)
 
         if (above_threshold_counter >= (No_Touch_activity_thres_MSEC / Transfer_every_MSEC)) {
             LOG_INF("Power off--[No activity detected]");
-            gpio_pin_set(gpio_dev, LED, 0);
-            setup_touch_sensor_interrupt();
-            pm_device_action_run(gpio_dev, PM_DEVICE_ACTION_SUSPEND);
-            sys_poweroff();
+            enter_sleep_mode();
         }
     } 
 
@@ -305,7 +306,7 @@ static void transfer_data_sleep(struct k_work *work)
         }
 
         above_threshold_counter = 0;
-        k_msleep(2000); // Wait for 2 seconds before checking again
+        k_msleep(1500); // Wait for 15 seconds before checking again
 
     } 
 
