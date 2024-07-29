@@ -243,44 +243,89 @@ void setup_touch_sensor_interrupt(void)
     gpio_pin_interrupt_configure(gpio_dev,TOUCH, GPIO_INT_LEVEL_ACTIVE);
     // Add any additional wake-up logic here
 }
-
-
-static void transfer_data_sleep(struct k_work *work)
-{
+static uint16_t read_from_adc(void)
+{   
     gpio_pin_set(gpio_dev,CURRENT_PWR, 1); //Turn on the current sensor
-
-    static int above_threshold_counter = 0;
-
     int ret = adc_read(adc_dev, &sequence);
     if (ret) {
         LOG_ERR("ADC read failed (err %d)", ret);
     }
     uint16_t adc_value = conversion_to_volts(adc_buffer[0]);
-    
-    sensor_data.current_sensor = adc_value;
-
-
     gpio_pin_set(gpio_dev,CURRENT_PWR, 0); //Turn off the current sensor
 
 
-    int touch_sensor_value = gpio_pin_get(gpio_dev, TOUCH);
-    sensor_data.touch_sensor = touch_sensor_value ? 1 : 0;
+    sensor_data.current_sensor = adc_value;
+
+    return adc_value;
+
+}
+
+
+static void transfer_data_sleep(struct k_work *work)
+{
+    gpio_pin_set(gpio_dev,LED, 1);
+    int adc_base_value = 1000; //Value to be set based on the current sensor floating pin as 0V
+    int puff_detected = 0;
+
+    // if !debouncing- using led signal
+
+    
     
 
+    static int above_threshold_counter = 0; // retain the value of the counter between function calls
 
-    if (sensor_data.touch_sensor ==0) {
+    int ret = adc_read(adc_dev, &sequence);
+    if (ret) {
+        LOG_ERR("ADC read failed (err %d)", ret);
+    }
+
+    uint16_t adc_value = read_from_adc();
+
+    if (adc_value - adc_base_value > 0) {
+        puff_detected=1;
+    }
+  
+    int touch_sensor_value = gpio_pin_get(gpio_dev, TOUCH);
+    sensor_data.touch_sensor = touch_sensor_value ? 1 : 0;
+    touch_sensor_value = touch_sensor_value ? 1 : 0;
+
+    
+
+    if ((puff_detected == 0 && touch_sensor_value == 0) ) {
         above_threshold_counter++;
         if (above_threshold_counter >= (No_Touch_activity_thres_MSEC) / Transfer_every_MSEC) {
             LOG_INF("Power off--[No activity detected]");
+            gpio_pin_set(gpio_dev,LED, 0);
             setup_touch_sensor_interrupt();
             pm_device_action_run(gpio_dev, PM_DEVICE_ACTION_SUSPEND);
             sys_poweroff();
         }
-    } else {
+    }
+    else if (puff_detected == 0 && touch_sensor_value == 1) {
         above_threshold_counter = 0;
+
+        while(puff_detected == 0 && touch_sensor_value == 1)
+        {
+            k_msleep(2000);                                 //2 seconds of delay before checking the sensor data again
+            adc_value = read_from_adc();
+
+            if (adc_value - adc_base_value > 0) {
+                puff_detected=1;
+            }
+            
+            touch_sensor_value = gpio_pin_get(gpio_dev, TOUCH);
+            sensor_data.touch_sensor = touch_sensor_value ? 1 : 0;
+            bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data)); //data sent is in the form of unsigned little endian (choose this format to read the data in the correct order in the mobile app)
+
+        }      
+    }
+    
+    else {
+
+        above_threshold_counter = 0;
+        bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data)); //data sent is in the form of unsigned little endian (choose this format to read the data in the correct order in the mobile app)
     }
 
-    bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data)); //data sent is in the form of unsigned little endian (choose this format to read the data in the correct order in the mobile app)
 }
 
 
@@ -298,9 +343,10 @@ int main(void)
         return -1;
     }
 
-    gpio_pin_configure(gpio_dev,TOUCH, GPIO_INPUT);
+    gpio_pin_configure(gpio_dev,TOUCH, GPIO_INPUT|GPIO_PULL_DOWN);
     gpio_pin_configure(gpio_dev,CURRENT_PWR, GPIO_INPUT);
 
+    gpio_pin_configure(gpio_dev,LED, GPIO_OUTPUT);
     
 
     adc_dev = DEVICE_DT_GET(DT_NODELABEL(adc));
