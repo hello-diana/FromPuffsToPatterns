@@ -1,0 +1,7 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "HMC1021S_TR")(type "KiCad")(uri "/Volumes/share/Research/Prototyping_Boards/library/HMC1021S_TR/2024-08-23_19-38-00.kicad_sym")(options "")(descr ""))
+  (lib (name "HMC1041Z")(type "KiCad")(uri "/Volumes/share/Research/Prototyping_Boards/library/HMC1041Z/2024-08-23_19-37-30.kicad_sym")(options "")(descr ""))
+  (lib (name "AD8223ARMZ")(type "KiCad")(uri "${KIPRJMOD}/AD8223ARMZ/2024-08-28_14-30-05.kicad_sym")(options "")(descr ""))
+  (lib (name "TS53YJ103MR10")(type "KiCad")(uri "/Volumes/share/Research/Prototyping_Boards/library/TS53YJ103MR10/2024-08-28_15-17-04.kicad_sym")(options "")(descr ""))
+)

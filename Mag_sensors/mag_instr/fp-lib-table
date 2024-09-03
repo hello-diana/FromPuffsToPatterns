@@ -1,0 +1,7 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "HMC1041Z")(type "KiCad")(uri "/Volumes/share/Research/Prototyping_Boards/library/HMC1041Z/footprints.pretty")(options "")(descr ""))
+  (lib (name "HMC1021S_TR")(type "KiCad")(uri "/Volumes/share/Research/Prototyping_Boards/library/HMC1021S_TR/footprints.pretty")(options "")(descr ""))
+  (lib (name "AD8223ARMZ")(type "KiCad")(uri "${KIPRJMOD}/AD8223ARMZ/footprints.pretty")(options "")(descr ""))
+  (lib (name "TS53YJ103MR10")(type "KiCad")(uri "/Volumes/share/Research/Prototyping_Boards/library/TS53YJ103MR10/footprints.pretty")(options "")(descr ""))
+)
