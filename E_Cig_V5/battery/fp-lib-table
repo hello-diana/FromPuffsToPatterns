@@ -1,4 +1,0 @@
-(fp_lib_table
-  (version 7)
-  (lib (name "BHX1_1025_SM")(type "KiCad")(uri "${KIPRJMOD}/BHX1_1025_SM")(options "")(descr ""))
-)

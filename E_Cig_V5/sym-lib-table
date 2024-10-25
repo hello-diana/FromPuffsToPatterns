@@ -1,9 +1,0 @@
-(sym_lib_table
-  (version 7)
-  (lib (name "ICM-42670-P")(type "KiCad")(uri "${KIPRJMOD}/ICM_42670_P/ICM-42670-P.kicad_sym")(options "")(descr ""))
-  (lib (name "ANNA-B112-70B")(type "KiCad")(uri "/Volumes/share/Research/E-Cig-Health/Libraries/ANNA-B112-70B/ANNA-B112-70B.kicad_sym")(options "")(descr ""))
-  (lib (name "ACS70331EOLCTR")(type "KiCad")(uri "/Volumes/share/Research/E-Cig-Health/Libraries/ACS70331EOLCTR_2P5B3/2024-02-12_20-57-35.kicad_sym")(options "")(descr ""))
-  (lib (name "ACS70331EESATR-005B3")(type "KiCad")(uri "/Volumes/share/Research/E-Cig-Health/Libraries/ACS70331EESATR_005B3/ACS70331EESATR-005B3.kicad_sym")(options "")(descr ""))
-  (lib (name "BHX1-LR44-PC")(type "KiCad")(uri "${KIPRJMOD}/BHX1_LR44_PC/BHX1-LR44-PC.kicad_sym")(options "")(descr ""))
-  (lib (name "ACS70331EESATR-2P5U3")(type "KiCad")(uri "${KIPRJMOD}/ACS70331EESATR-2P5U3/2024-05-06_19-48-19.kicad_sym")(options "")(descr ""))
-)
