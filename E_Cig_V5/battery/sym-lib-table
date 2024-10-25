@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "BHX1-1025-SM")(type "KiCad")(uri "${KIPRJMOD}/BHX1_1025_SM/BHX1-1025-SM.kicad_sym")(options "")(descr ""))
+)
