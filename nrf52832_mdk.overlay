@@ -62,3 +62,9 @@
 
 /delete-node/ &{/pin-controller/pwm0_default/group1/};
 /delete-node/ &{/pin-controller/pwm0_sleep/group1/};
+
+&i2c1_default {
+	group1 {
+		psels = <NRF_PSEL(TWIM_SDA, 0, 27)>, <NRF_PSEL(TWIM_SCL, 0, 25)>;
+	};
+};

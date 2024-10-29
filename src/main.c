@@ -19,6 +19,12 @@
 #include <zephyr/bluetooth/bluetooth.h>
 
 
+#define MAG_ONLY               1                                        //Only Mag sensor is used
+#define IMU_ONLY               2                                        //Only IMU sensor is used
+#define MAG_IMU                3                                        //Both Mag and IMU sensors are used 
+
+
+#define SENSOR_TYPE            MAG_ONLY                                 //Choose the sensor type
 
 
 
@@ -29,7 +35,7 @@
 #define PUFF_DETECTION_MEAN    2
 
 
-#define MODE                   MODE_PUFF_DETECTION                            //Choose the mode of operation
+#define MODE                   MODE_PUFF_DETECTION                      //Choose the mode of operation
 #define PUFF_DETECTION_OPTION  PUFF_DETECTION_FILTER                    //Choose the puff detection options
 
 
@@ -57,14 +63,16 @@
 
 
 #define IMU_PWR               29                                        //27 on ANNA and 29 on NRF52832 (enable digitally to power the IMU sensor)
-#define IMU_SCL               10                                        //22 on ANNA and 10 on NRF52832
-#define IMU_SDA               9                                         //21 on ANNA and 09 on NRF52832
+#define IMU_SCL               25                                        //30 on ANNA and 25 on NRF52832
+#define IMU_SDA               27                                        //29 on ANNA and 27 on NRF52832
 #define IMU_INT               4                                         //24 on ANNA and 04 on NRF52832
 #define IMU_INT2              22                                        //36 on ANNA and 22 on NRF52832
 
 #define IMU_I2C_ADDR         0x68                                        //I2C address of the IMU
 #define PWR_MGMT0_REG        0x1F                                        //Power management register of the IMU
-#define POWER_DOWN_CMD       0x00                                        //Reserved bits set to 0, gyro and accel off
+#define PWR_MGMT0_CONFIG     0x0F                                        //Power management configuration of the IMU (acc and gyro enabled to low noise mode)
+#define IMU_DATA_START_REG   0x0B                                        // Replace with the actual starting register for data
+
 
 
 
@@ -85,6 +93,7 @@
 #define BT_UUID_MY_CUSTOM_CHR BT_UUID_DECLARE_128(BT_UUID_MY_CUSTOM_CHR_VAL)
 
 
+#if SENSOR_TYPE == MAG_ONLY || SENSOR_TYPE == MAG_IMU
 
 
 #if MODE == MODE_PUFF_DETECTION
@@ -106,10 +115,29 @@ typedef struct __attribute__((packed)) {
 #else
 #error "Unsupported MODE. Please define MODE as MODE_RAW_DATA or MODE_PUFF_DETECTION."
 #endif
+#endif
+
+#if SENSOR_TYPE == IMU_ONLY || SENSOR_TYPE == MAG_IMU
+
+typedef struct __attribute__((packed)) {
+    int16_t accel_x;
+    int16_t accel_y;
+    int16_t accel_z;
+    int16_t gyro_x;
+    int16_t gyro_y;
+    int16_t gyro_z;
+} sensor_data_t;
+
+#endif
+
+
+
 
 static sensor_data_t sensor_data;
 LOG_MODULE_REGISTER(ble_test);
 volatile bool ble_ready;
+
+
 
 const struct device *gpio_dev;
 struct k_work_delayable touch_monitor_work;
@@ -239,6 +267,9 @@ static struct bt_conn_cb conn_callbacks = {
     .disconnected = NULL,
 };
 
+// ********************************************SENSOR_TYPE == MAG_ONLY ******************************************************************
+
+#if SENSOR_TYPE == MAG_ONLY
 
 #if MODE == MODE_PUFF_DETECTION
 
@@ -555,11 +586,82 @@ K_TIMER_DEFINE(my_timer, update_and_notify_sensor_data, NULL);
 K_WORK_DELAYABLE_DEFINE(touch_monitor_work, transfer_data_sleep);
 
 
+#endif
+
+// ******************************************** SENSOR_TYPE == IMU_ONLY ******************************************************************
+#if SENSOR_TYPE == IMU_ONLY
+
+#define DATA_LENGTH             12     // Adjust based on IMU output data length
+
+
+void update_and_notify_sensor_data(struct k_timer *dummy)
+{
+    k_work_submit(&touch_monitor_work.work);
+}
 
 
 
+static int imu_read_data(void)
+{
+    gpio_pin_set(gpio_dev, IMU_PWR, 1);
 
 
+    // Set IMU to active mode by writing to the power management register
+    uint8_t power_cmd[] = {PWR_MGMT0_REG, PWR_MGMT0_CONFIG};  // Adjust command as needed
+    int ret = i2c_write(i2c_dev, power_cmd, sizeof(power_cmd), IMU_I2C_ADDR);
+    if (ret) {
+        LOG_ERR("Failed to initialize IMU (error %d)", ret);
+        return ret;
+    }
+
+    uint8_t data[DATA_LENGTH];
+
+    // Read 6 bytes of accelerometer data and 6 bytes of gyroscope data
+    uint8_t reg_addr_imu = IMU_DATA_START_REG;
+    ret = i2c_write_read(i2c_dev, IMU_I2C_ADDR, &reg_addr_imu, sizeof(reg_addr_imu), data, DATA_LENGTH);
+    if (ret) {
+        LOG_ERR("IMU accelerometer and gyroscope data read failed (error %d)", ret);
+        return ret;
+    }
+
+    gpio_pin_set(gpio_dev, IMU_PWR, 0);
+
+    // Store accelerometer data
+    sensor_data.accel_x = (data[0] << 8) | data[1];
+    sensor_data.accel_y = (data[2] << 8) | data[3];
+    sensor_data.accel_z = (data[4] << 8) | data[5];
+
+ 
+    sensor_data.gyro_x = (data[6] << 8) | data[7];
+    sensor_data.gyro_y = (data[8] << 8) | data[9];
+    sensor_data.gyro_z = (data[10] << 8) | data[11];
+
+    return 0;
+}
+
+
+static void transfer_imu_data(struct k_work *work)
+{
+    gpio_pin_set(gpio_dev, LED, 1);
+
+    if (imu_read_data() == 0) {
+        bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));
+    }
+}
+
+K_TIMER_DEFINE(my_timer, update_and_notify_sensor_data, NULL);
+K_WORK_DELAYABLE_DEFINE(touch_monitor_work, transfer_imu_data);
+
+#endif
+
+// ***************************************************************************************************************************************
+// ******************************************** SENSOR_TYPE == MAG_IMU *******************************************************************
+
+#if SENSOR_TYPE == MAG_IMU
+#error "Sensor type MAG_IMU not supported yet"
+#endif
+
+// ***************************************************************************************************************************************
 int main(void)
 {   
     gpio_dev = DEVICE_DT_GET(DT_NODELABEL(gpio0));
@@ -570,9 +672,14 @@ int main(void)
 
     gpio_pin_configure(gpio_dev,TOUCH, GPIO_INPUT);
 
-    gpio_pin_configure(gpio_dev, MAG_PWR, GPIO_OUTPUT);
     gpio_pin_configure(gpio_dev, LED, GPIO_OUTPUT);
-    
+
+#if SENSOR_TYPE == MAG_ONLY  || SENSOR_TYPE == MAG_IMU || SENSOR_TYPE == IMU_ONLY
+
+#if SENSOR_TYPE == MAG_ONLY || SENSOR_TYPE == MAG_IMU
+
+    gpio_pin_configure(gpio_dev, MAG_PWR, GPIO_OUTPUT);
+
 
     // Initialize the I2C device
     i2c_dev = DEVICE_DT_GET(DT_NODELABEL(i2c0)); // Adjust to the correct I2C bus label
@@ -580,6 +687,20 @@ int main(void)
         LOG_ERR("Failed to get I2C device binding");
         return -1;
     }
+#endif
+#if SENSOR_TYPE == IMU_ONLY || SENSOR_TYPE == MAG_IMU
+
+    gpio_pin_configure(gpio_dev, IMU_PWR, GPIO_OUTPUT);
+
+
+    // Initialize the I2C device
+    i2c_dev = DEVICE_DT_GET(DT_NODELABEL(i2c1)); // Adjust to the correct I2C bus label
+    if (!i2c_dev) {
+        LOG_ERR("Failed to get I2C device binding");
+        return -1;
+    }
+#endif
+#endif
 
     init_ble();
     while (!ble_ready) {
