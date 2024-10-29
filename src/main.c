@@ -29,7 +29,7 @@
 #define PUFF_DETECTION_MEAN    2
 
 
-#define MODE                   MODE_RAW_DATA                            //Choose the mode of operation
+#define MODE                   MODE_PUFF_DETECTION                            //Choose the mode of operation
 #define PUFF_DETECTION_OPTION  PUFF_DETECTION_FILTER                    //Choose the puff detection options
 
 
@@ -90,7 +90,7 @@
 #if MODE == MODE_PUFF_DETECTION
 
 typedef struct __attribute__((packed)) {
-    uint8_t puff : 1;
+    uint8_t puff : 2;
 } sensor_data_t;
 
 #elif MODE == MODE_RAW_DATA
@@ -257,13 +257,13 @@ int16_t square_template[TEMPLATE_SIZE] = {1, 1, 1, 1, 1, 0, 0, 0, 0, 0};
 
 static bool is_peak = false;
 static bool mean_initialized = false; 
-static int32_t rolling_window[WINDOW_SIZE];
+static int16_t rolling_window[WINDOW_SIZE];
 static int counter = 0;
 static float mean = 0.0;
 
 
 
-void add_data_to_window(int32_t new_data, int windowsize) {
+void add_data_to_window(int16_t new_data, int windowsize) {
     for (int i = 0; i < windowsize - 1; i++) {
         rolling_window[i] = rolling_window[i + 1];
     }
@@ -280,11 +280,11 @@ float calculate_correlation(int16_t *window_values, int16_t *template, int size)
     return correlation;
 }
 
-int detect_peaks_realtime(int32_t *rolling_window, float mean, int16_t *template, float threshold) {
+int detect_peaks_realtime(int16_t *rolling_window, float mean, int16_t *template, float threshold) {
     // Adjust the window values by subtracting the mean
     int16_t adjusted_window[WINDOW_SIZE];
     for (int i = 0; i < WINDOW_SIZE; i++) {
-        adjusted_window[i] = rolling_window[i] - (int32_t)mean;
+        adjusted_window[i] = rolling_window[i] - (int16_t)mean;
     }
 
     float correlation = calculate_correlation(adjusted_window, template, TEMPLATE_SIZE);
@@ -301,7 +301,7 @@ int detect_peaks_realtime(int32_t *rolling_window, float mean, int16_t *template
 }
 
 
-void peak_detection_filter (int32_t new_data) {
+int peak_detection_filter (int16_t new_data) {
     // Update rolling window
     add_data_to_window(new_data, WINDOW_SIZE);
     counter++;
@@ -309,7 +309,7 @@ void peak_detection_filter (int32_t new_data) {
     if (!mean_initialized) {
         mean = new_data;
         mean_initialized = true;
-        return;  // Skip further processing for the first data point
+        return -1;  // Skip further processing for the first data point
     }
 
 
@@ -324,7 +324,6 @@ void peak_detection_filter (int32_t new_data) {
     }
 }
 
-
 #endif
 // ---------------------------------------------------------------------------------------------------------
 // --------------------------------------PEAK DETECTION WITH MEAN AND THRESHOLD-----------------------------
@@ -333,8 +332,8 @@ void peak_detection_filter (int32_t new_data) {
 #if PUFF_DETECTION_OPTION == PUFF_DETECTION_MEAN
 
 #define WINDOW_SIZE_2            25      // Window size for mean calcuation
-#define DEVIATION_THRESHOLD      50      // Devation from mean
-#define DISTANCE_THRESHOLD       100     // Minimum spacing between detections
+#define DEVIATION_THRESHOLD      200      // Devation from mean
+#define DISTANCE_THRESHOLD       200     // Minimum spacing between detections
 
 static int16_t rolling_window[WINDOW_SIZE_2];
 static int counter_2 = 0;
@@ -367,7 +366,12 @@ int detect_outliers_fixed_threshold(int16_t *window, int size, float deviation_t
         // Check if distance conditions are met
         if (*distance_counter == 0 || *distance_counter > distance_threshold) {
             *distance_counter = 0; 
-            last_output = (last_output == 1) ? 2 : 1;
+
+            if (last_output == 1) {
+                last_output = 2;
+            } else {
+                last_output = 1;
+            }
             return last_output;
         }
     }
@@ -376,7 +380,7 @@ int detect_outliers_fixed_threshold(int16_t *window, int size, float deviation_t
 }
 
 
-void peak_detection_mean (int16_t new_data) {
+int peak_detection_mean (int16_t new_data) {
     add_data_to_window(new_data, WINDOW_SIZE_2);
     counter_2++;
 
@@ -384,20 +388,8 @@ void peak_detection_mean (int16_t new_data) {
         distance_counter++;
     
         int output = detect_outliers_fixed_threshold(rolling_window, WINDOW_SIZE_2, DEVIATION_THRESHOLD, DISTANCE_THRESHOLD, &distance_counter);
-
-        if (output == 1) {
-            sensor_data.puff = 1;
-            bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));
+        return output;
         }
-        if (output == 2) {
-            sensor_data.puff = 2;
-            bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));
-        }
-        if (output == 0) {                                                                             //Remove after testing                                             
-            sensor_data.puff = 0;
-            bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));
-        }
-    }
 }
 #endif
 
@@ -537,15 +529,15 @@ static void transfer_data_sleep(struct k_work *work)
         } else {
             above_threshold_counter = 0;
         }
-        bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data)); // data will ge received in little ending-- last 8 bits then first 8 bits (touch sensor is the last bit after rearranging)
+        bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data)); // data will ge received in little ending-- last 8 bits then first 8 bits (if touch sensor included then its the last bit after rearranging)
 
 #elif MODE == MODE_PUFF_DETECTION
 
-    #if PUFF_DETECTION_MODE == PUFF_DETECTION_FILTER
+    #if PUFF_DETECTION_OPTION == PUFF_DETECTION_FILTER
         int puff_detected = peak_detection_filter(mag_data);
         sleeping_condition_notify(puff_detected, touch_sensor_value);
     
-    #elif PUFF_DETECTION_MODE == PUFF_DETECTION_MEAN
+    #elif PUFF_DETECTION_OPTION == PUFF_DETECTION_MEAN
         int puff_detected = peak_detection_mean(mag_data);
         sleeping_condition_notify(puff_detected, touch_sensor_value);
     
