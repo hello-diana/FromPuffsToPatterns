@@ -1,5 +1,8 @@
 #include <stdio.h>
 #include <stdint.h>
+#include <stdbool.h>
+#include <string.h>
+#include <math.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/drivers/gpio.h>
@@ -15,50 +18,94 @@
 #include <zephyr/bluetooth/uuid.h>
 #include <zephyr/bluetooth/bluetooth.h>
 
+
+
+
+
+#define MODE_RAW_DATA          1                                        //Define the mode of operation
+#define MODE_PUFF_DETECTION    2
+
+#define PUFF_DETECTION_FILTER  1                                        //Define the puff detection options
+#define PUFF_DETECTION_MEAN    2
+
+
+#define MODE                   MODE_RAW_DATA                            //Choose the mode of operation
+#define PUFF_DETECTION_OPTION  PUFF_DETECTION_FILTER                    //Choose the puff detection options
+
+
 #define Transfer_every_MSEC 20                                          //data collection every 20ms
 #define No_Touch_activity_thres_MSEC  30000                             //30 seconds of no touch activity before power off
 
 #define LED                   24                                        //38 on ANNA and 24 on NRF52832
 
 
-#define CURRENT               28                                        //28 on ANNA and 28 on NRF52832 (adc enabled pin)
 #define SIGNAL                31                                        //25 on ANNA and 31 on NRF52832
 #define TOUCH                 11                                        //34 on ANNA and 11 on NRF52832
 #define TOUCH_MODE            19                                        //35 on ANNA and 19 on NRF52832
 
 
-#define CURRENT_PWR           30                                        //26 on ANNA and 30 on NRF52832 (enable digitally to power the current sensor)
-#define IMU_SCL               5                                         //23 on ANNA and 5 on NRF52832
-#define IMU_SDA               14                                        //13 on ANNA and 14 on NRF52832
-#define IMU_INT               4                                         //24 on ANNA and 4 on NRF52832
-#define IMU_INT2              22                                        //36 on ANNA and 26 on NRF52832
+#define MAG_PWR               28                                        //28 on ANNA and 28 on NRF52832 (adc enabled pin) (enable digitally to power the Mag sensor)
+#define MAG_SCL               5                                         //23 on ANNA and 05 on NRF52832
+#define MAG_SDA               14                                        //13 on ANNA and 14 on NRF52832
 
-#define UART_TX               3                                         //19 on ANNA and 3 on NRF52832
-#define UART_RX               2                                         //20 on ANNA and 2 on NRF52832
+#define MMC5633NJL_ADDRESS       0x30                                    // I2C address of MMC5633NJL sensor
+#define MEASUREMENT_CMD_REG      0x1B                                    // Register for measurement command
+#define MEASUREMENT_CMD_VAL      0x21                                    // Command value to start measurement
+#define DATA_START_REG           0x00                                    // Starting register for sensor data read
+#define CONVERSION_FACTOR        0.0625f                                 // Conversion factor for milligauss
 
+
+
+#define IMU_PWR               29                                        //27 on ANNA and 29 on NRF52832 (enable digitally to power the IMU sensor)
+#define IMU_SCL               10                                        //22 on ANNA and 10 on NRF52832
+#define IMU_SDA               9                                         //21 on ANNA and 09 on NRF52832
+#define IMU_INT               4                                         //24 on ANNA and 04 on NRF52832
+#define IMU_INT2              22                                        //36 on ANNA and 22 on NRF52832
 
 #define IMU_I2C_ADDR         0x68                                        //I2C address of the IMU
 #define PWR_MGMT0_REG        0x1F                                        //Power management register of the IMU
 #define POWER_DOWN_CMD       0x00                                        //Reserved bits set to 0, gyro and accel off
 
-//---------------------------------------------------------------------------
 
-#define ADC_RESOLUTION 12
-#define ADC_GAIN ADC_GAIN_1_6
-#define ADC_REFERENCE ADC_REF_INTERNAL                                  //Internal reference voltage (0.6V) - using the internal reference voltage to measure the current sensor output instead of vdd because their might be a voltage fluctuation in the vdd
-#define ADC_CHANNEL_ID 4
-#define ADC_PORT SAADC_CH_PSELN_PSELN_AnalogInput4                       //AIN4 represents the current sensor (p.028)
-#define ADC_BUFFER_SIZE 1
+
+#define BATT_ADC              15                                         //14 on ANNA and 15 on NRF52832 (No Analog Input)
+#define BATT_ADC_GPIO         16                                         //15 on ANNA and 16 on NRF52832 (No Analog Input)
+
+#define UART_TX               3                                          //19 on ANNA and 3 on NRF52832
+#define UART_RX               2                                          //20 on ANNA and 2 on NRF52832
+
+
+
+
+//---------------------------------------------------------------------------
 
 #define BT_UUID_MY_CUSTOM_SERV_VAL BT_UUID_128_ENCODE(0x445817d2, 0x9e86, 4216, 8054, 0x703dc002ef41)
 #define BT_UUID_MY_CUSTOM_SERVICE BT_UUID_DECLARE_128(BT_UUID_MY_CUSTOM_SERV_VAL)
 #define BT_UUID_MY_CUSTOM_CHR_VAL BT_UUID_128_ENCODE(0x445817d2, 0x9e86, 4216, 8054, 0x703dc002ef42)
 #define BT_UUID_MY_CUSTOM_CHR BT_UUID_DECLARE_128(BT_UUID_MY_CUSTOM_CHR_VAL)
 
+
+
+
+#if MODE == MODE_PUFF_DETECTION
+
 typedef struct __attribute__((packed)) {
     uint8_t puff : 1;
-    
 } sensor_data_t;
+
+#elif MODE == MODE_RAW_DATA
+
+// typedef struct __attribute__((packed)) {
+//     int16_t   touch_sensor : 1;
+//     int16_t  Combined_Magnitude : 15;
+// } sensor_data_t;
+
+typedef struct __attribute__((packed)) {
+    int16_t  Combined_Magnitude : 16;
+} sensor_data_t;
+#else
+#error "Unsupported MODE. Please define MODE as MODE_RAW_DATA or MODE_PUFF_DETECTION."
+#endif
 
 static sensor_data_t sensor_data;
 LOG_MODULE_REGISTER(ble_test);
@@ -67,31 +114,8 @@ volatile bool ble_ready;
 const struct device *gpio_dev;
 struct k_work_delayable touch_monitor_work;
 
-const struct device *i2c_dev;
+static const struct device *i2c_dev;
 const struct device *uart_dev;                                              //change the pins in the overlay file to match the hardware pins before using uart
-
-// ----------------------------------------------------ADC Setup----------------------------------------------
-
-static const struct device *adc_dev;
-static struct adc_channel_cfg adc_channel_cfg;
-static int16_t adc_buffer[ADC_BUFFER_SIZE];
-
-static struct adc_channel_cfg adc_channel_cfg = {
-    .channel_id = ADC_CHANNEL_ID,
-    .differential = 0,
-    .gain = ADC_GAIN,
-    .reference = ADC_REFERENCE,
-    #ifdef CONFIG_ADC_NRFX_SAADC
-        .input_positive = ADC_PORT
-    #endif
-};
-
-const struct adc_sequence sequence = {
-    .channels = BIT(ADC_CHANNEL_ID),
-    .buffer = adc_buffer,
-    .buffer_size = sizeof(adc_buffer),
-    .resolution = ADC_RESOLUTION,
-};
 
 // ---------------------------------------------------------------------------------------------------------
 // ----------------------------------------------------BLE Setup--------------------------------------------
@@ -215,44 +239,185 @@ static struct bt_conn_cb conn_callbacks = {
     .disconnected = NULL,
 };
 
+
+#if MODE == MODE_PUFF_DETECTION
+
 // ---------------------------------------------------------------------------------------------------------
+// -----------------------------------------PEAK DETECTION WITH FILTER--------------------------------------
 
 
-static uint16_t conversion_to_volts(int16_t adc_value)
-{   
-        int adc_gain = 6;              // ADC_GAIN_1_6 corresponds to a gain of 1/6
-        int adc_reference = 600;       // Internal reference voltage (0.6V) in millivolts
+
+#if PUFF_DETECTION_OPTION == PUFF_DETECTION_FILTER 
+
+#define WINDOW_SIZE    10  // Define based on rolling window size
+#define TEMPLATE_SIZE  10 // Define based on the template size
+#define THRESHOLD      30  // Define based on the threshold value
+
+int16_t square_template[TEMPLATE_SIZE] = {1, 1, 1, 1, 1, 0, 0, 0, 0, 0};
+
+static bool is_peak = false;
+static bool mean_initialized = false; 
+static int32_t rolling_window[WINDOW_SIZE];
+static int counter = 0;
+static float mean = 0.0;
 
 
-    if (adc_value < 0) {
-        return 0;
+
+void add_data_to_window(int32_t new_data, int windowsize) {
+    for (int i = 0; i < windowsize - 1; i++) {
+        rolling_window[i] = rolling_window[i + 1];
     }
-    uint32_t mv = adc_value;
-    return (uint16_t) ( (mv * adc_reference * adc_gain) /  (1 << ADC_RESOLUTION) );
+    // Add new data at the end
+    rolling_window[windowsize - 1] = new_data;
 }
+
+// Function to calculate correlation between two arrays
+float calculate_correlation(int16_t *window_values, int16_t *template, int size) {
+    float correlation = 0.0;
+    for (int i = 0; i < size; i++) {
+        correlation += (float)(window_values[i] * template[i]);
+    }
+    return correlation;
+}
+
+int detect_peaks_realtime(int32_t *rolling_window, float mean, int16_t *template, float threshold) {
+    // Adjust the window values by subtracting the mean
+    int16_t adjusted_window[WINDOW_SIZE];
+    for (int i = 0; i < WINDOW_SIZE; i++) {
+        adjusted_window[i] = rolling_window[i] - (int32_t)mean;
+    }
+
+    float correlation = calculate_correlation(adjusted_window, template, TEMPLATE_SIZE);
+
+    if (correlation > threshold && !is_peak) {
+        is_peak = true;
+        return 1;  // Indicates a peak start or end based on orientation
+    } else if (correlation < threshold && is_peak) {
+        is_peak = false;
+        return 2;  // Indicates a peak start or end based on orientation
+    }
+
+    return 0;  // No peak detected
+}
+
+
+void peak_detection_filter (int32_t new_data) {
+    // Update rolling window
+    add_data_to_window(new_data, WINDOW_SIZE);
+    counter++;
+
+    if (!mean_initialized) {
+        mean = new_data;
+        mean_initialized = true;
+        return;  // Skip further processing for the first data point
+    }
+
+
+
+    mean = ((mean * (counter - 1)) + new_data) / counter;
+
+    if (counter >= TEMPLATE_SIZE) {
+        int output = detect_peaks_realtime(rolling_window, mean, square_template, THRESHOLD);
+
+        return output;
+
+    }
+}
+
+
+#endif
+// ---------------------------------------------------------------------------------------------------------
+// --------------------------------------PEAK DETECTION WITH MEAN AND THRESHOLD-----------------------------
+
+
+#if PUFF_DETECTION_OPTION == PUFF_DETECTION_MEAN
+
+#define WINDOW_SIZE_2            25      // Window size for mean calcuation
+#define DEVIATION_THRESHOLD      50      // Devation from mean
+#define DISTANCE_THRESHOLD       100     // Minimum spacing between detections
+
+static int16_t rolling_window[WINDOW_SIZE_2];
+static int counter_2 = 0;
+static int last_output = 2;
+static int distance_counter = 0;
+
+
+void add_data_to_window(int16_t new_data, int windowsize) {
+    for (int i = 0; i < windowsize - 1; i++) {
+        rolling_window[i] = rolling_window[i + 1];
+    }
+    // Add new data at the end
+    rolling_window[windowsize - 1] = new_data;
+}
+
+float calculate_mean(int16_t *window, int size) {
+    int sum = 0;
+    for (int i = 0; i < size; i++) {
+        sum += window[i];
+    }
+    return (float)sum / size;
+}
+
+// Function to detect outliers based on a fixed threshold
+int detect_outliers_fixed_threshold(int16_t *window, int size, float deviation_threshold, int distance_threshold, int *distance_counter) {
+    float window_mean = calculate_mean(window, size);
+
+    // Check if the last element deviates from the mean
+    if (fabs(window[size - 1] - window_mean) > deviation_threshold) {
+        // Check if distance conditions are met
+        if (*distance_counter == 0 || *distance_counter > distance_threshold) {
+            *distance_counter = 0; 
+            last_output = (last_output == 1) ? 2 : 1;
+            return last_output;
+        }
+    }
+
+    return 0;  // No outlier detected
+}
+
+
+void peak_detection_mean (int16_t new_data) {
+    add_data_to_window(new_data, WINDOW_SIZE_2);
+    counter_2++;
+
+    if (counter_2 >= WINDOW_SIZE_2) {
+        distance_counter++;
+    
+        int output = detect_outliers_fixed_threshold(rolling_window, WINDOW_SIZE_2, DEVIATION_THRESHOLD, DISTANCE_THRESHOLD, &distance_counter);
+
+        if (output == 1) {
+            sensor_data.puff = 1;
+            bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));
+        }
+        if (output == 2) {
+            sensor_data.puff = 2;
+            bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));
+        }
+        if (output == 0) {                                                                             //Remove after testing                                             
+            sensor_data.puff = 0;
+            bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));
+        }
+    }
+}
+#endif
+
+#endif
+// ---------------------------------------------------------------------------------------------------------
+// -------------------------------------READ DATA AND SLEEP-------------------------------------------------
+
+static bool previous_activity_state = false;
+static int above_threshold_counter = 0;
+
 
 void update_and_notify_sensor_data(struct k_timer *dummy)
 {
     k_work_submit(&touch_monitor_work.work);
 }
 
-
 void setup_touch_sensor_interrupt(void)
 {
     gpio_pin_interrupt_configure(gpio_dev,TOUCH, GPIO_INT_LEVEL_ACTIVE);
     // Add any additional wake-up logic here
-}
-static uint16_t read_from_adc(void)
-{   
-    gpio_pin_set(gpio_dev,CURRENT_PWR, 1); //Turn on the current sensor
-    int ret = adc_read(adc_dev, &sequence);
-    if (ret) {
-        LOG_ERR("ADC read failed (err %d)", ret);
-    }
-    uint16_t adc_value = conversion_to_volts(adc_buffer[0]);
-    gpio_pin_set(gpio_dev,CURRENT_PWR, 0); //Turn off the current sensor
-    return adc_value;
-
 }
 
 static void enter_sleep_mode(void)
@@ -264,61 +429,133 @@ static void enter_sleep_mode(void)
 }
 
 
-static void transfer_data_sleep(struct k_work *work)
+#if MODE == MODE_PUFF_DETECTION
+
+void sleeping_condition_notify(int puff_detected, int touch_sensor_value)
 {
-    gpio_pin_set(gpio_dev, LED, 1);
-
-    static int above_threshold_counter = 0; // Retain value between function calls
-    static bool last_state = false;         // Track  the last state 
-    const int adc_base_value = 800;        // Set based on the current sensor floating pin value
-
-    int ret = adc_read(adc_dev, &sequence);
-    if (ret) {
-        LOG_ERR("ADC read failed (err %d)", ret);
-        return;
-    }
-
-    uint16_t adc_value = read_from_adc();
-    int puff_detected = (adc_value - adc_base_value > 0) ? 1 : 0;
-
-    int touch_sensor_value = gpio_pin_get(gpio_dev, TOUCH);
-    
-
     if (puff_detected == 0 && touch_sensor_value == 0) {
         above_threshold_counter++;
-        if (last_state) {
+        if (previous_activity_state) {
             sensor_data.puff = 0;
-            bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));
-            last_state = false;
+            bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));  //remove after testing
+            previous_activity_state = false;
         }
 
         if (above_threshold_counter >= (No_Touch_activity_thres_MSEC / Transfer_every_MSEC)) {
+            above_threshold_counter = 0;
             LOG_INF("Power off--[No activity detected]");
             enter_sleep_mode();
         }
-    } 
-
-    else if (puff_detected == 0 && touch_sensor_value == 1) {
-        if (last_state) {
+    } else if (puff_detected == 0 && touch_sensor_value == 1) {
+        if (previous_activity_state) {
             sensor_data.puff = 0;
-            bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));
-            last_state = false;
+            bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data)); //remove after testing
+            previous_activity_state = false;
         }
-
         above_threshold_counter = 0;
-        k_msleep(1500); // Wait for 15 seconds before checking again
-
-    } 
-
-    else {
+        k_msleep(1500);  // Wait for 15 seconds before checking again
+    } else {
         above_threshold_counter = 0;
-        if (!last_state) {
-            sensor_data.puff = 1;
+        if (!previous_activity_state) {
+            sensor_data.puff = puff_detected;
             bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));
-            last_state = true;
+            previous_activity_state = true;
         }
-        
     }
+}
+#endif
+
+int32_t  i2c_read_custom(void)
+{
+
+    int ret= gpio_pin_set(gpio_dev, MAG_PWR, 1); //Turn on the Mag sensor
+    if (ret) {
+        LOG_ERR("Mag power on failed (err %d)", ret);
+    }
+    // Step 1: Send measurement command to the sensor
+    uint8_t measurement_cmd[] = {MEASUREMENT_CMD_REG, MEASUREMENT_CMD_VAL};
+    ret = i2c_write(i2c_dev, measurement_cmd, sizeof(measurement_cmd), MMC5633NJL_ADDRESS);
+    if (ret) {
+        LOG_ERR("Failed to send measurement command (err %d)", ret);
+        return -1;  // Return an error indication
+    }
+    
+    k_msleep(5);  // Delay to allow measurement to complete
+
+    // Step 2: Read 9 bytes of data starting from the data register
+
+    uint8_t reg_addr = DATA_START_REG;
+    uint8_t data[9];
+
+    ret = i2c_write_read(i2c_dev, MMC5633NJL_ADDRESS, &reg_addr, sizeof(reg_addr), data, sizeof(data));
+    if (ret) {
+        LOG_ERR("I2C read failed (err %d)", ret);
+        return -1;  // Return an error indication
+    }
+
+    
+    gpio_pin_set(gpio_dev, MAG_PWR, 0);     //Turn off the Mag sensor
+
+    // Step 3: Process the raw sensor data to calculate magnitude squared
+    int32_t x = (data[0] << 12) | (data[1] << 4) | (data[6] & 0x0F);
+    int32_t y = (data[2] << 12) | (data[3] << 4) | (data[7] & 0x0F);
+    int32_t z = (data[4] << 12) | (data[5] << 4) | (data[8] & 0x0F);
+
+    // Convert raw data to milligauss (mG) and compute magnitude squared
+    float x_mg = x * CONVERSION_FACTOR;
+    float y_mg = y * CONVERSION_FACTOR;
+    float z_mg = z * CONVERSION_FACTOR;
+    int16_t magnitude_squared = sqrt((x_mg * x_mg) + (y_mg * y_mg) + (z_mg * z_mg));
+
+    return magnitude_squared; 
+
+
+}
+
+static void transfer_data_sleep(struct k_work *work)
+{    
+    gpio_pin_set(gpio_dev, LED, 1);
+    int touch_sensor_value = gpio_pin_get(gpio_dev, TOUCH);
+
+    int16_t mag_data = i2c_read_custom();
+
+
+
+
+    // Mode-based processing
+#if MODE == MODE_RAW_DATA
+        sensor_data.Combined_Magnitude = mag_data;
+        // sensor_data.touch_sensor = touch_sensor_value;
+        
+        if (touch_sensor_value ==0) {
+            above_threshold_counter++;
+            if (above_threshold_counter >= (No_Touch_activity_thres_MSEC) / Transfer_every_MSEC) {
+                above_threshold_counter = 0;
+                LOG_INF("Power off--[No activity detected]");
+                enter_sleep_mode();
+            }
+        } else {
+            above_threshold_counter = 0;
+        }
+        bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data)); // data will ge received in little ending-- last 8 bits then first 8 bits (touch sensor is the last bit after rearranging)
+
+#elif MODE == MODE_PUFF_DETECTION
+
+    #if PUFF_DETECTION_MODE == PUFF_DETECTION_FILTER
+        int puff_detected = peak_detection_filter(mag_data);
+        sleeping_condition_notify(puff_detected, touch_sensor_value);
+    
+    #elif PUFF_DETECTION_MODE == PUFF_DETECTION_MEAN
+        int puff_detected = peak_detection_mean(mag_data);
+        sleeping_condition_notify(puff_detected, touch_sensor_value);
+    
+    #else
+        LOG_ERR("Invalid Puff Detection Option");
+    #endif
+
+#else
+    LOG_ERR("Invalid Mode");
+#endif
 }
 
 
@@ -340,21 +577,16 @@ int main(void)
     }
 
     gpio_pin_configure(gpio_dev,TOUCH, GPIO_INPUT);
-    gpio_pin_configure(gpio_dev,CURRENT_PWR, GPIO_INPUT);
 
-    gpio_pin_configure(gpio_dev,LED, GPIO_OUTPUT);
+    gpio_pin_configure(gpio_dev, MAG_PWR, GPIO_OUTPUT);
+    gpio_pin_configure(gpio_dev, LED, GPIO_OUTPUT);
     
 
-    adc_dev = DEVICE_DT_GET(DT_NODELABEL(adc));
-    if (!adc_dev) {
-        LOG_ERR("Failed to get ADC device");
+    // Initialize the I2C device
+    i2c_dev = DEVICE_DT_GET(DT_NODELABEL(i2c0)); // Adjust to the correct I2C bus label
+    if (!i2c_dev) {
+        LOG_ERR("Failed to get I2C device binding");
         return -1;
-    }
-
-    int ret = adc_channel_setup(adc_dev, &adc_channel_cfg);
-    if (ret) {
-        LOG_ERR("Failed to configure ADC channel (err %d)", ret);
-        return ret;
     }
 
     init_ble();

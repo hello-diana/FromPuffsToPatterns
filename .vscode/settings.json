@@ -5,7 +5,8 @@
         "bluetooth.h": "c",
         "gpio.h": "c",
         "i2c.h": "c",
-        "pm.h": "c"
+        "pm.h": "c",
+        "compare": "c"
     },
     "nrf-connect.topdir": "${nrf-connect.sdk:2.6.1}"
 }
