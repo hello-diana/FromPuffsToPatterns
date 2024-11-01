@@ -1,41 +1,75 @@
 # PuffPacket SOC Application
 
-This application is designed for the PuffPacket SOC, utilizing the Anna B112 module, which is based on the nRF52832 SOC. The code is configured using the nRF52832 MDK and operates on the nRF SDK version 2.6.1. It is compatible with the PuffPacket V3/V4 hardware (note: it does not include IMU power off and reading functions for V4).
+This application is designed for the PuffPacket SOC, utilizing the Anna B112 module, which is based on the nRF52832 SOC. The code is configured using the nRF52832 MDK and operates on the nRF SDK version 2.6.1. It is compatible with the PuffPacket V5 hardware and includes a custom overlay configuration for the new board.
 
 ## Features
 
-- **ADC Reading**: Reads the current signal using an ADC with a resolution of 12 bits.
-- **Touch Sensor**: Reads the touch signal digitally.
-- **ADC Conversion**: Converts the ADC value into millivolts.
-- **Signal Detection**: The firmware detects the start and end of a signal, sending `1` when a signal is detected and `0` when the signal ends.
-- **BLE Transmission**: Data is sent at a rate of 50 Hz (configurable in the code).
-- **Power Management**: The device enters sleep mode after 30 seconds of inactivity from both the touch sensor and signal detection to save power. If the touch sensor is active but no signal is detected, the system checks every 1.5 seconds but does not go off.
+The firmware offers multiple operation modes, configurable within the code:
 
-## Data Packet Structure
+### Operation Modes
+1. **IMU Mode** : Transmits IMU data (acceleration on x, y, z; gyroscope on x, y, z) over BLE.
+   - **Data Packet Structure**: The IMU data packet is structured as follows:
+     - **Accelerometer**:
+       - `acc_x`: 16 bits
+       - `acc_y`: 16 bits
+       - `acc_z`: 16 bits
+     - **Gyroscope**:
+       - `gyro_x`: 16 bits
+       - `gyro_y`: 16 bits
+       - `gyro_z`: 16 bits
+     - **Total Packet Size**: 96 bits (6 axes, each 16 bits)
 
-The device sends data packets over BLE under the name "PUFF PACKET". The data packet consists of 1 bit:
-- `1` indicates start of the puff signal.
-- `0` indicates end of the puff signal.
+2. **MAG Mode**: For MAG readings only, with two sub-options:
+   - **RAW Data Mode**: Computes the square root of the squared sum across all magnetic axes (x, y, z). Although termed "RAW," it’s a processed 16-bit value rather than raw sensor data. Useful for debugging.
+     - **Data Packet Structure**: 16 bits (single computed value).
+   - **Puff Detection Data Mode**:
+     - **Option 1 - Filter-Based Detection**: Utilizes a filter with correlation and deviation thresholding on the y-axis, designed for high reliability in puff detection.
+     - **Option 2 - Distance and Deviation Thresholding**: Uses specific thresholds on both x and y axes to detect puff events. This method requires more precise threshold calibration for reliable results.
+       - **Data Packet Structure**: Both options return the following:
+         - `0`: No puff
+         - `1`: Puff start
+         - `2`: Puff end
+       - **Total Packet Size**: 8 bits
+
+3. **IMU_MAG Mode** : Sends both IMU and Magnetometer (MAG) data over BLE.
+   - **Data Packet Structure**: The data packet is structured as follows:
+     - **Accelerometer**:
+       - `acc_x`: 16 bits
+       - `acc_y`: 16 bits
+       - `acc_z`: 16 bits
+     - **Gyroscope**:
+       - `gyro_x`: 16 bits
+       - `gyro_y`: 16 bits
+       - `gyro_z`: 16 bits
+     - **Magnetometer**:
+       - `Selected mode`: x bits
+     - **Total Packet Size**: 96 + x bits (depends on the selected MAG mode)
+
+> **Note:** The transmitted data is in little-endian format and should be converted accordingly when received.
+
+### Power Management
+  - **MAG Mode**: Enters sleep mode if no puff or touch input is detected for 30 seconds, reactivating upon touch.
+  - **IMU_MAG Mode**: Similar sleep behavior but with checks every 15 seconds if touch is sensed without a puff.
+  - **Puff Detection Mode**: Combines touch and puff detection for inactivity checks.
 
 ## Configuration
 
-1. Ensure you have the nRF SDK version 2.6.1 installed.
-2. Configure your development environment for the nRF52832 MDK (enable ADC in the generated .dts file if an error appears).
-3. Compile and flash the code onto the PuffPacket V3/V4 hardware.
+1. **SDK and MDK**: Install nRF SDK version 2.6.1 and set up the nRF52832 MDK. Enable ADC/I2C in the `.dts` configuration file if needed.
+2. **Compilation and Flashing**: Compile and flash the code to PuffPacket hardware (V3, V4, or V5).
 
 ## Usage
 
 1. Power on the device.
-2. The device will start reading the current signal and touch sensor data.
-3. Data packets will be sent over BLE.
+2. Select the desired mode in the code.
+3. The device begins data acquisition based on the selected mode, transmitting over BLE.
 4. Use a BLE receiver to capture and process the data packets.
 
 ## Contribution
 
-Contributions are welcome! Please follow these steps:
+Contributions are welcome! To contribute:
 1. Fork the repository.
 2. Create a new branch (`git checkout -b feature-branch`).
-3. Make your changes.
-4. Commit your changes (`git commit -m 'Add some feature'`).
+3. Make and test your changes.
+4. Commit (`git commit -m 'Add feature'`).
 5. Push to the branch (`git push origin feature-branch`).
 6. Open a pull request.
