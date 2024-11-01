@@ -1,10 +1,8 @@
 #include <stdio.h>
-#include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
 #include <math.h>
 #include <zephyr/kernel.h>
-#include <zephyr/logging/log.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/adc.h>
 #include <zephyr/pm/pm.h>
@@ -13,168 +11,14 @@
 #include <zephyr/pm/policy.h>
 #include <zephyr/drivers/i2c.h>
 #include <zephyr/sys/poweroff.h>
-#include <zephyr/bluetooth/conn.h>
-#include <zephyr/bluetooth/gatt.h>
-#include <zephyr/bluetooth/uuid.h>
-#include <zephyr/bluetooth/bluetooth.h>
+
+#include "config.h"
+#include "pin_config.h"
+#include "data_packet.h"
+#include "ble.h"
 
 
-#define MAG_ONLY               1                                       //Only Mag sensor is used
-#define IMU_ONLY               2                                       //Only IMU sensor is used
-#define MAG_IMU                3                                       //Both Mag and IMU sensors are used 
-
-
-#define SENSOR_TYPE            MAG_ONLY                                 //Choose the sensor type
-
-
-
-#define MODE_RAW_DATA          1                                        //Define the mode of operation
-#define MODE_PUFF_DETECTION    2
-
-#define PUFF_DETECTION_FILTER  1                                        //Define the puff detection options
-#define PUFF_DETECTION_MEAN    2
-
-
-#define MODE                   MODE_PUFF_DETECTION                      //Choose the mode of operation
-#define PUFF_DETECTION_OPTION  PUFF_DETECTION_FILTER                    //Choose the puff detection options
-
-
-#define Transfer_every_MSEC 20                                          //data collection every 20ms
-#define No_Touch_activity_thres_MSEC  30000                             //30 seconds of no touch activity before power off
-
-
-#define BT_UUID_MY_CUSTOM_SERV_VAL BT_UUID_128_ENCODE(0x445817d2, 0x9e86, 4216, 8054, 0x703dc002ef41)       //Define the UUIDs
-#define BT_UUID_MY_CUSTOM_SERVICE BT_UUID_DECLARE_128(BT_UUID_MY_CUSTOM_SERV_VAL)
-#define BT_UUID_MY_CUSTOM_CHR_VAL BT_UUID_128_ENCODE(0x445817d2, 0x9e86, 4216, 8054, 0x703dc002ef42)
-#define BT_UUID_MY_CUSTOM_CHR BT_UUID_DECLARE_128(BT_UUID_MY_CUSTOM_CHR_VAL)
-
-// ---------------------------------------------------------------------------------------------------------
-// ----------------------------------------------------PIN DEFINITIONS--------------------------------------
-
-
-#define LED                   24                                        //38 on ANNA and 24 on NRF52832
-#define SIGNAL                31                                        //25 on ANNA and 31 on NRF52832
-#define TOUCH                 11                                        //34 on ANNA and 11 on NRF52832
-#define TOUCH_MODE            19                                        //35 on ANNA and 19 on NRF52832
-
-
-#define MAG_PWR               28                                        //28 on ANNA and 28 on NRF52832 (enable digitally to power the Mag sensor)
-#define MAG_SCL               5                                         //23 on ANNA and 05 on NRF52832
-#define MAG_SDA               14                                        //13 on ANNA and 14 on NRF52832
-
-#define MMC5633NJL_ADDRESS       0x30                                   //I2C address of MMC5633NJL sensor
-#define MEASUREMENT_CMD_REG      0x1B                                   //Register for measurement command
-#define MEASUREMENT_CMD_VAL      0x21                                   //Command value to start measurement
-#define DATA_START_REG           0x00                                   //Starting register for sensor data read
-#define CONVERSION_FACTOR        0.0625f                                //Conversion factor for milligauss
-
-
-
-#define IMU_PWR               29                                        //27 on ANNA and 29 on NRF52832 (enable digitally to power the IMU sensor)
-#define IMU_SCL               25                                        //30 on ANNA and 25 on NRF52832
-#define IMU_SDA               27                                        //29 on ANNA and 27 on NRF52832
-#define IMU_INT               4                                         //24 on ANNA and 04 on NRF52832
-#define IMU_INT2              22                                        //36 on ANNA and 22 on NRF52832
-
-#define IMU_I2C_ADDR         0x68                                       //I2C address of the IMU
-#define PWR_MGMT0_REG        0x1F                                       //Power management register of the IMU
-#define PWR_MGMT0_CONFIG     0x0F                                       //Power management configuration of the IMU (acc and gyro enabled to low noise mode)
-#define IMU_DATA_START_REG   0x0B                                       //Replace with the actual starting register for data
-
-
-
-
-#define BATT_ADC              15                                         //14 on ANNA and 15 on NRF52832 (No Analog Input)
-#define BATT_ADC_GPIO         16                                         //15 on ANNA and 16 on NRF52832 (No Analog Input)
-
-#define UART_TX               3                                          //19 on ANNA and 3 on NRF52832
-#define UART_RX               2                                          //20 on ANNA and 2 on NRF52832
-
-
-
-// ---------------------------------------------------------------------------------------------------------
-// ----------------------------------------------------STRUCTURES-------------------------------------------
-
-
-#if SENSOR_TYPE == MAG_ONLY 
-
-    #if MODE == MODE_PUFF_DETECTION
-
-    typedef struct __attribute__((packed)) {
-        uint8_t puff : 2;
-    } sensor_data_t_mag;
-
-    #elif MODE == MODE_RAW_DATA
-
-    typedef struct __attribute__((packed)) {
-        int16_t Combined_Magnitude : 16;
-    } sensor_data_t_mag;
-
-    // typedef struct __attribute__((packed)) {
-    //     int16_t touch_sensor : 1;
-    //     int16_t Combined_Magnitude : 15; 
-    // } sensor_data_t_mag; //touch sensor is the LSB
-
-    #else
-    #error "Unsupported MODE. Please define MODE as MODE_RAW_DATA or MODE_PUFF_DETECTION."
-    #endif
-
-    static sensor_data_t_mag sensor_data;
-
-#elif SENSOR_TYPE == IMU_ONLY 
-
-    typedef struct __attribute__((packed)) {
- 
-        int16_t gyro_z  : 16;
-        int16_t gyro_y  : 16;
-        int16_t gyro_x  : 16;
-        int16_t accel_z : 16;
-        int16_t accel_y : 16;
-        int16_t accel_x : 16;
-
-    } sensor_data_t_imu; // acc_x is MSB and gyro_z is LSB
-
-    static sensor_data_t_imu sensor_data;
-
-#elif SENSOR_TYPE == MAG_IMU 
-
-    #if MODE == MODE_PUFF_DETECTION
-
-    typedef struct __attribute__((packed)) {
-        uint8_t puff : 2;
-        int16_t gyro_z  : 16;
-        int16_t gyro_y  : 16;
-        int16_t gyro_x  : 16;
-        int16_t accel_z : 16;
-        int16_t accel_y : 16;
-        int16_t accel_x : 16;
-    } sensor_data_t_both;
-
-    #elif MODE == MODE_RAW_DATA
-
-    typedef struct __attribute__((packed)) {
-        int16_t Combined_Magnitude : 16;
-        int16_t gyro_z  : 16;
-        int16_t gyro_y  : 16;
-        int16_t gyro_x  : 16;
-        int16_t accel_z : 16;
-        int16_t accel_y : 16;
-        int16_t accel_x : 16;
-    } sensor_data_t_both;
-
-    #else
-    #error "Unsupported MODE. Please define MODE as MODE_RAW_DATA or MODE_PUFF_DETECTION."
-    #endif
-
-    static sensor_data_t_both sensor_data;
-
-#else
-#error "Unsupported SENSOR_TYPE. Please define SENSOR_TYPE as MAG_ONLY, IMU_ONLY, or MAG_IMU."
-#endif
-
-
-LOG_MODULE_REGISTER(ble_test);
-volatile bool ble_ready;
+LOG_MODULE_REGISTER(main_test);
 
 
 
@@ -184,129 +28,22 @@ struct k_work_delayable touch_monitor_work;
 static const struct device *i2c_dev;
 static const struct device *i2c_dev_imu;
 
-const struct device *uart_dev;                                              
-
-// ---------------------------------------------------------------------------------------------------------
-// ----------------------------------------------------BLE Setup--------------------------------------------
-
-static struct bt_gatt_discover_params discover_params;
+const struct device *uart_dev;
 
 
-static const struct bt_data ad[] = {
-    BT_DATA_BYTES(BT_DATA_FLAGS, (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)),
-    BT_DATA_BYTES(BT_DATA_UUID128_ALL, BT_UUID_MY_CUSTOM_SERV_VAL),
-};
 
-ssize_t my_read_data(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len, uint16_t offset)
-{
+ssize_t my_read_data(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf, uint16_t len, uint16_t offset) {
     return bt_gatt_attr_read(conn, attr, buf, len, offset, attr->user_data, sizeof(sensor_data));
 }
 
-static void ccc_cfg_changed(const struct bt_gatt_attr *attr, uint16_t value)
-{
-    bool notif_enabled = (value == BT_GATT_CCC_NOTIFY);
-    if (notif_enabled) {
-        LOG_INF("Notifications enabled");
-    } else {
-        LOG_INF("Notifications disabled");
-    }
-}
 
+// GATT service and characteristic definitions
 BT_GATT_SERVICE_DEFINE(my_custom_service,
     BT_GATT_PRIMARY_SERVICE(BT_UUID_MY_CUSTOM_SERVICE),
     BT_GATT_CHARACTERISTIC(BT_UUID_MY_CUSTOM_CHR, BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY, BT_GATT_PERM_READ, my_read_data, NULL, &sensor_data),
     BT_GATT_CCC(ccc_cfg_changed, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE),
 );
 
-void bt_ready(int err)
-{
-    if (err) {
-        LOG_ERR("Bluetooth initialization failed (err %d)\n", err);
-        return;
-    }
-    LOG_INF("Bluetooth initialized\n");
-    ble_ready = true;
-}
-
-int init_ble(void)
-{
-    LOG_INF("Init BLE");
-    int err = bt_enable(bt_ready);
-    if (err) {
-        LOG_ERR("Bluetooth initialization failed (err %d)\n", err);
-        return err;
-    }
-    return 0;
-}
-
-static uint8_t notify_cb(struct bt_conn *conn, struct bt_gatt_subscribe_params *params, const void *buf, uint16_t len)
-{
-    LOG_INF("Notification received: %s", (char *)buf);
-    return BT_GATT_ITER_CONTINUE;
-}
-
-static struct bt_gatt_subscribe_params subscribe_params = {
-    .ccc_handle = 0,
-    .value_handle = 0,
-    .notify = notify_cb,
-    .value = BT_GATT_CCC_NOTIFY,
-};
-
-static uint8_t discover_func(struct bt_conn *conn, const struct bt_gatt_attr *attr, struct bt_gatt_discover_params *params)
-{
-    if (!attr) {
-        LOG_INF("Discover complete");
-        memset(params, 0, sizeof(*params));
-        return BT_GATT_ITER_STOP;
-    }
-
-    if (!bt_uuid_cmp(params->uuid, BT_UUID_GATT_CCC)) {
-        LOG_INF("CCC handle discovered");
-        subscribe_params.ccc_handle = attr->handle;
-    } else if (!bt_uuid_cmp(params->uuid, BT_UUID_MY_CUSTOM_CHR)) {
-        LOG_INF("Characteristic handle discovered");
-        subscribe_params.value_handle = attr->handle;
-    }
-
-    if (subscribe_params.ccc_handle && subscribe_params.value_handle) {
-        int rc = bt_gatt_subscribe(conn, &subscribe_params);
-        if (rc) {
-            LOG_ERR("Subscribe failed (err %d)", rc);
-        } else {
-            LOG_INF("Subscribed");
-        }
-        memset(params, 0, sizeof(*params));
-        return BT_GATT_ITER_STOP;
-    }
-
-    return BT_GATT_ITER_CONTINUE;
-}
-
-static void connected(struct bt_conn *conn, uint8_t err)
-{
-    if (err) {
-        LOG_ERR("Failed to connect (err %u)", err);
-        return;
-    }
-
-    LOG_INF("Connected");
-
-    discover_params.uuid = BT_UUID_GATT_CCC;
-    discover_params.func = discover_func;
-    discover_params.start_handle = 1;
-    discover_params.end_handle = 0xffff;
-    discover_params.type = BT_GATT_DISCOVER_CHARACTERISTIC;
-
-    int rc = bt_gatt_discover(conn, &discover_params);
-    if (rc) {
-        LOG_ERR("Discover failed (err %d)", rc);
-    }
-}
-
-static struct bt_conn_cb conn_callbacks = {
-    .connected = connected,
-    .disconnected = NULL,
-};
 
 // ******************************** SENSOR_TYPE == MAG_ONLY || SENSOR_TYPE == MAG_IMU ************************************************
 
@@ -814,13 +551,13 @@ int main(void)
     }
     LOG_INF("BLE stack ready");
 
-    int err = bt_le_adv_start(BT_LE_ADV_CONN_NAME, ad, ARRAY_SIZE(ad), NULL, 0);
-    if (err) {
-        LOG_INF("Advertising failed");
-        return err;
-    }
+    start_ble_advertising();
+    // if (err) {
+    //     LOG_INF("Advertising failed");
+    //     return err;
+    // }
 
-    bt_conn_cb_register(&conn_callbacks);
+    // bt_conn_cb_register(&conn_callbacks);
     k_timer_start(&my_timer, K_MSEC(Transfer_every_MSEC), K_MSEC(Transfer_every_MSEC));          
     return 0;
 }
