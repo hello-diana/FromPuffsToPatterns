@@ -1,0 +1,14 @@
+{
+  "board": "nrf52832_mdk",
+  "boardRevision": "",
+  "boardDir": "c:/ncs/v2.6.1/zephyr/boards/arm/nrf52832_mdk",
+  "shouldBuild": true,
+  "optimizations": "none",
+  "cmakeArgs": [],
+  "confFiles": [],
+  "buildDirectory": "Main",
+  "kconfigFragments": [],
+  "snippets": [],
+  "dtcOverlays": [],
+  "extraDtcOverlays": []
+}

@@ -235,30 +235,31 @@ BT_GATT_SERVICE_DEFINE(my_custom_service,
             above_threshold_counter++;
             if (previous_activity_state) {
                 sensor_data.puff = 0;
-                bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));  //remove after testing
+                // bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));  //remove after testing
                 previous_activity_state = false;
             }
 
-            if (above_threshold_counter >= (No_Touch_activity_thres_MSEC / Transfer_every_MSEC)) {
+            if (above_threshold_counter >= (NO_TOUCH_TRESH_MSEC / TRANSFER_EVERY_MSEC)) {
                 above_threshold_counter = 0;
                 LOG_INF("Power off--[No activity detected]");
                 enter_sleep_mode();
             }
-        } else if (puff_detected == 0 && touch_sensor_value == 1) {
+        } 
+        else if (puff_detected == 0 && touch_sensor_value == 1) {
             if (previous_activity_state) {
                 sensor_data.puff = 0;
-                bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data)); //remove after testing
+                // bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data)); //remove after testing
                 previous_activity_state = false;
             }
             above_threshold_counter = 0;
-            k_msleep(1500);  // Wait for 15 seconds before checking again
-        } else {
+        } 
+        else {
             above_threshold_counter = 0;
-            if (!previous_activity_state) {
-                sensor_data.puff = puff_detected;
-                bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));
-                previous_activity_state = true;
-            }
+            sensor_data.puff = puff_detected;
+            sensor_data.touch_sensor = touch_sensor_value;
+            bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));
+            previous_activity_state = true;
+
         }
     }
     #endif
@@ -298,13 +299,45 @@ BT_GATT_SERVICE_DEFINE(my_custom_service,
         int32_t y = (data[2] << 12) | (data[3] << 4) | (data[7] & 0x0F);
         int32_t z = (data[4] << 12) | (data[5] << 4) | (data[8] & 0x0F);
 
-        // Convert raw data to milligauss (mG) and compute magnitude squared
-        float x_mg = x * CONVERSION_FACTOR;
-        float y_mg = y * CONVERSION_FACTOR;
-        float z_mg = z * CONVERSION_FACTOR;
-        int16_t magnitude_squared = sqrt((x_mg * x_mg) + (y_mg * y_mg) + (z_mg * z_mg));
+        #if MODE == MODE_PUFF_DETECTION
+        
+            // Convert raw data to milligauss (mG) and compute magnitude squared
+            float x_mg = x * CONVERSION_FACTOR;
+            float y_mg = y * CONVERSION_FACTOR;
+            float z_mg = z * CONVERSION_FACTOR;
+            uint16_t magnitude_squared = sqrt((x_mg * x_mg) + (y_mg * y_mg) + (z_mg * z_mg));
 
-        return magnitude_squared; 
+            return magnitude_squared;
+
+        #elif MODE == MODE_RAW_DATA
+
+            #if RAW_DATA_OPTION == RAW_COMBINED_MAGNITUDE
+
+
+                // Convert raw data to milligauss (mG) and compute magnitude squared
+                float x_mg = x * CONVERSION_FACTOR;
+                float y_mg = y * CONVERSION_FACTOR;
+                float z_mg = z * CONVERSION_FACTOR;
+                uint16_t magnitude_squared = sqrt((x_mg * x_mg) + (y_mg * y_mg) + (z_mg * z_mg));
+
+                sensor_data.Combined_Magnitude = magnitude_squared;
+
+                return 0;
+
+            #elif RAW_DATA_OPTION == RAW_ALL_AXIS
+
+                sensor_data.mag_z = z;
+                sensor_data.mag_y = y;
+                sensor_data.mag_x = x;
+
+                return 0;
+
+                #else
+                LOG_ERR("Error in I2C read function");
+                return -1;
+
+            #endif
+        #endif
     }
 #endif
 
@@ -319,18 +352,19 @@ BT_GATT_SERVICE_DEFINE(my_custom_service,
     {    
         gpio_pin_set(gpio_dev, LED, 1);
         int touch_sensor_value = gpio_pin_get(gpio_dev, TOUCH);
-
-        int16_t mag_data = i2c_read_custom();
-
+        #if SEND_TOUCH_BIT
+            sensor_data.touch_sensor = touch_sensor_value;
+        #endif
 
     // Mode-based processing
     #if MODE == MODE_RAW_DATA
-            sensor_data.Combined_Magnitude = mag_data;
-            
-            
+            int err = i2c_read_custom();
+            if (err) {
+                LOG_ERR("Failed to read data from the sensor (error %d)", err);
+            }
             if (touch_sensor_value ==0) {
                 above_threshold_counter++;
-                if (above_threshold_counter >= (No_Touch_activity_thres_MSEC) / Transfer_every_MSEC) {
+                if (above_threshold_counter >= (NO_TOUCH_TRESH_MSEC) / TRANSFER_EVERY_MSEC) {
                     above_threshold_counter = 0;
                     LOG_INF("Power off--[No activity detected]");
                     enter_sleep_mode();
@@ -342,6 +376,7 @@ BT_GATT_SERVICE_DEFINE(my_custom_service,
             // Data will ge received in little ending-- last 8 bits then first 8 bits (if touch sensor included then its the last bit after rearranging)
 
     #elif MODE == MODE_PUFF_DETECTION
+        uint16_t mag_data = i2c_read_custom();
 
         #if PUFF_DETECTION_OPTION == PUFF_DETECTION_FILTER
             int puff_detected = peak_detection_filter(mag_data);
@@ -398,6 +433,11 @@ BT_GATT_SERVICE_DEFINE(my_custom_service,
 
         gpio_pin_set(gpio_dev, IMU_PWR, 0);
 
+        int touch_sensor_value = gpio_pin_get(gpio_dev, TOUCH);
+        #if SEND_TOUCH_BIT
+            sensor_data.touch_sensor = touch_sensor_value;
+        #endif
+
         // Store accelerometer data
         sensor_data.accel_x = (data[0] << 8) | data[1];
         sensor_data.accel_y = (data[2] << 8) | data[3];
@@ -447,27 +487,30 @@ BT_GATT_SERVICE_DEFINE(my_custom_service,
     {
         gpio_pin_set(gpio_dev, LED, 1);
         int touch_sensor_value = gpio_pin_get(gpio_dev, TOUCH);
-
-        int16_t mag_data = i2c_read_custom();
-
-
+        #if SEND_TOUCH_BIT
+            sensor_data.touch_sensor = touch_sensor_value;
+        #endif
 
         #if MODE == MODE_RAW_DATA
-                sensor_data.Combined_Magnitude = mag_data;
-
-
-                if (touch_sensor_value ==0) {
-                    above_threshold_counter++;
-                    if (above_threshold_counter >= (No_Touch_activity_thres_MSEC) / Transfer_every_MSEC) {
-                        above_threshold_counter = 0;
-                        LOG_INF("Power off--[No activity detected]");
-                        enter_sleep_mode();
-                        }
-                    } else {
-                        above_threshold_counter = 0;
-                    }
+            int err = i2c_read_custom();
+            if (err) {
+                LOG_ERR("Failed to read data from the sensor (error %d)", err);
+            }
+            if (touch_sensor_value ==0) {
+                above_threshold_counter++;
+                if (above_threshold_counter >= (NO_TOUCH_TRESH_MSEC) / TRANSFER_EVERY_MSEC) {
+                    above_threshold_counter = 0;
+                    LOG_INF("Power off--[No activity detected]");
+                    enter_sleep_mode();
+                }
+            } else {
+                above_threshold_counter = 0;
+            }
+            bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data)); 
+            // Data will ge received in little ending-- last 8 bits then first 8 bits (if touch sensor included then its the last bit after rearranging)
 
         #elif MODE == MODE_PUFF_DETECTION
+            uint16_t mag_data = i2c_read_custom();
 
             #if PUFF_DETECTION_OPTION == PUFF_DETECTION_FILTER
                 int puff_detected = peak_detection_filter(mag_data);
@@ -480,9 +523,6 @@ BT_GATT_SERVICE_DEFINE(my_custom_service,
             #else
                 LOG_ERR("Invalid Puff Detection Option");
             #endif
-
-        #else
-            LOG_ERR("Invalid Mode");
         #endif
 
         if (imu_read_data() != 0) {
@@ -494,7 +534,7 @@ BT_GATT_SERVICE_DEFINE(my_custom_service,
         bt_gatt_notify(NULL, &my_custom_service.attrs[2], &sensor_data, sizeof(sensor_data));
         // Data will be received in little ending-- last 8 bits then first 8 bits (Once converted on the receiver side acc_x (16 bits) is the MSB and Mag_data (x bits depending on the mode) is the LSB)
     }
-
+    
     K_TIMER_DEFINE(my_timer, update_and_notify_sensor_data, NULL);
     K_WORK_DELAYABLE_DEFINE(touch_monitor_work, transfer_Both_data);
 
@@ -558,7 +598,7 @@ int main(void)
     // }
 
     // bt_conn_cb_register(&conn_callbacks);
-    k_timer_start(&my_timer, K_MSEC(Transfer_every_MSEC), K_MSEC(Transfer_every_MSEC));          
+    k_timer_start(&my_timer, K_MSEC(TRANSFER_EVERY_MSEC), K_MSEC(TRANSFER_EVERY_MSEC));          
     return 0;
 }
 
