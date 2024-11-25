@@ -1,0 +1,27 @@
+{
+    "start": 441678743296,
+    "timestamp": 1725307591.0,
+    "start_date": "2024-09-02T20:06:31",
+    "decoder_version": "0.9.1",
+    "request": "/api/data/?record=295691",
+    "user": 25411,
+    "algo": {
+        "resource_uri": "/api/algo/137/",
+        "id": 137,
+        "algorithms": {
+            "ecg": "2.1.1",
+            "hrv": "2.1.0",
+            "energy": "1.0.0",
+            "respiration": "2.2.0",
+            "sleep_phase": "2.1.0",
+            "acceleration": "2.1.0",
+            "sleep_position": "2.1.0",
+            "activity_detection": "2.1.0"
+        },
+        "created": "2022-12-12T18:30:22.431108",
+        "record_id": 295691
+    },
+    "devices": [
+        "HXSKIN2100046918"
+    ]
+}

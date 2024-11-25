@@ -1,0 +1,13 @@
+# ignore data files
+*.csv
+*.xlsx
+*.log
+*.db
+*.xlsx
+./DataProcessing/lab_testing/*
+*.html.DS_Store
+**/.DS_Store
+*.wav
+*.elf
+*.step
+fp-info-cache
