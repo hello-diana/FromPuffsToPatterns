@@ -15,7 +15,6 @@
 		C3C920222AF4C08D0023C272 /* Utils.swift in Sources */ = {isa = PBXBuildFile; fileRef = C3C920212AF4C08D0023C272 /* Utils.swift */; };
 		ED6ACFD32B90E3AB0038673D /* HomeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED6ACFD22B90E3AB0038673D /* HomeViewController.swift */; };
 		ED6ACFD52B90E42F0038673D /* BluetoothViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED6ACFD42B90E42F0038673D /* BluetoothViewController.swift */; };
-		ED6E5F932BD1AFDA00905465 /* RunningBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED6E5F922BD1AFDA00905465 /* RunningBuffer.swift */; };
 		ED7F47F72C090154009B7782 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F47F62C090154009B7782 /* FirebaseAnalytics */; };
 		ED7F47F92C090154009B7782 /* FirebaseAnalyticsOnDeviceConversion in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F47F82C090154009B7782 /* FirebaseAnalyticsOnDeviceConversion */; };
 		ED7F47FB2C090154009B7782 /* FirebaseAnalyticsSwift in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F47FA2C090154009B7782 /* FirebaseAnalyticsSwift */; };
@@ -44,31 +43,14 @@
 		ED7F48292C090154009B7782 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F48282C090154009B7782 /* FirebaseStorage */; };
 		ED7F482B2C090154009B7782 /* FirebaseStorageCombine-Community in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F482A2C090154009B7782 /* FirebaseStorageCombine-Community */; };
 		ED7F482D2C090154009B7782 /* FirebaseVertexAI-Preview in Frameworks */ = {isa = PBXBuildFile; productRef = ED7F482C2C090154009B7782 /* FirebaseVertexAI-Preview */; };
-		ED8DB5C22BF7B4A800A29CE5 /* MotionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED8DB5C12BF7B4A800A29CE5 /* MotionManager.swift */; };
-		ED919F8E2C3DFA0E00559D84 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = ED919F8D2C3DFA0E00559D84 /* GoogleService-Info.plist */; };
-		EDA65A372C0299D5009B2F80 /* MotionDataManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDA65A362C0299D5009B2F80 /* MotionDataManager.swift */; };
-		EDA65A3A2C029D15009B2F80 /* SQLite in Frameworks */ = {isa = PBXBuildFile; productRef = EDA65A392C029D15009B2F80 /* SQLite */; };
-		EDA68D692BCD860900043CBA /* WatchIMUApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDA68D682BCD860900043CBA /* WatchIMUApp.swift */; };
-		EDA68D6B2BCD860900043CBA /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDA68D6A2BCD860900043CBA /* ContentView.swift */; };
-		EDA68D6D2BCD860A00043CBA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EDA68D6C2BCD860A00043CBA /* Assets.xcassets */; };
-		EDA68D702BCD860A00043CBA /* Preview Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = EDA68D6F2BCD860A00043CBA /* Preview Assets.xcassets */; };
-		EDA68D732BCD860A00043CBA /* WatchIMU Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = EDA68D662BCD860900043CBA /* WatchIMU Watch App.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		EDC28C182C065B2800683509 /* NumberInputView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDC28C172C065B2800683509 /* NumberInputView.swift */; };
+		EDB5CDEA2CDD410300DAFF50 /* RealTimePlotView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB5CDE92CDD410300DAFF50 /* RealTimePlotView.swift */; };
+		EDB5CDEC2CDD988700DAFF50 /* BluetoothDataViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDB5CDEB2CDD988700DAFF50 /* BluetoothDataViewController.swift */; };
+		EDE3785B2CF6530F006E49C8 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = EDE3785A2CF6530F006E49C8 /* GoogleService-Info.plist */; };
 		EDF4C9872BC4979400B03630 /* StartScreenController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDF4C9862BC4979400B03630 /* StartScreenController.swift */; };
 		EDF4DE632BBA0D7B00411F6F /* BLEManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDF4DE622BBA0D7B00411F6F /* BLEManager.swift */; };
 		EDF4DE662BBA0DEE00411F6F /* CoreBluetoothMock in Frameworks */ = {isa = PBXBuildFile; productRef = EDF4DE652BBA0DEE00411F6F /* CoreBluetoothMock */; };
 		EDF4DE692BBA32DE00411F6F /* CBUUIDs.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDF4DE682BBA32DE00411F6F /* CBUUIDs.swift */; };
 /* End PBXBuildFile section */
-
-/* Begin PBXContainerItemProxy section */
-		EDA68D712BCD860A00043CBA /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = C3C920012AF4B6680023C272 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = EDA68D652BCD860900043CBA;
-			remoteInfo = "WatchIMU Watch App";
-		};
-/* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
 		EDA68D742BCD860A00043CBA /* Embed Watch Content */ = {
@@ -77,7 +59,6 @@
 			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
 			dstSubfolderSpec = 16;
 			files = (
-				EDA68D732BCD860A00043CBA /* WatchIMU Watch App.app in Embed Watch Content */,
 			);
 			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -90,7 +71,7 @@
 		B145C82B507FE3F6661EB23B /* libPods-Health.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-Health.a"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C378E8042B18372800A2E3F4 /* AccelerometerDataCollector.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AccelerometerDataCollector.swift; sourceTree = "<group>"; };
 		C38A11882AF639CE00B931F5 /* Health-Bridging-Header.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = "Health-Bridging-Header.h"; sourceTree = "<group>"; };
-		C3C920092AF4B6680023C272 /* Health.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Health.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C3C920092AF4B6680023C272 /* PuffPatterns - Yiyang.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "PuffPatterns - Yiyang.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C3C9200C2AF4B6680023C272 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		C3C920152AF4B66A0023C272 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		C3C920182AF4B66A0023C272 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Launch.storyboard; sourceTree = "<group>"; };
@@ -101,14 +82,15 @@
 		ED6ACFD42B90E42F0038673D /* BluetoothViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BluetoothViewController.swift; sourceTree = "<group>"; };
 		ED6E5F922BD1AFDA00905465 /* RunningBuffer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunningBuffer.swift; sourceTree = "<group>"; };
 		ED8DB5C12BF7B4A800A29CE5 /* MotionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionManager.swift; sourceTree = "<group>"; };
-		ED919F8D2C3DFA0E00559D84 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "../../../../../../../Downloads/GoogleService-Info.plist"; sourceTree = "<group>"; };
 		EDA65A362C0299D5009B2F80 /* MotionDataManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MotionDataManager.swift; sourceTree = "<group>"; };
-		EDA68D662BCD860900043CBA /* WatchIMU Watch App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "WatchIMU Watch App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		EDA68D682BCD860900043CBA /* WatchIMUApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchIMUApp.swift; sourceTree = "<group>"; };
 		EDA68D6A2BCD860900043CBA /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		EDA68D6C2BCD860A00043CBA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		EDA68D6F2BCD860A00043CBA /* Preview Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = "Preview Assets.xcassets"; sourceTree = "<group>"; };
+		EDB5CDE92CDD410300DAFF50 /* RealTimePlotView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RealTimePlotView.swift; sourceTree = "<group>"; };
+		EDB5CDEB2CDD988700DAFF50 /* BluetoothDataViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BluetoothDataViewController.swift; sourceTree = "<group>"; };
 		EDC28C172C065B2800683509 /* NumberInputView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberInputView.swift; sourceTree = "<group>"; };
+		EDE3785A2CF6530F006E49C8 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		EDF2FB592C124BB400C3E89A /* HealthRelease.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = HealthRelease.entitlements; sourceTree = "<group>"; };
 		EDF4C9862BC4979400B03630 /* StartScreenController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StartScreenController.swift; sourceTree = "<group>"; };
 		EDF4DE622BBA0D7B00411F6F /* BLEManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BLEManager.swift; sourceTree = "<group>"; };
@@ -150,14 +132,6 @@
 				ED7F48052C090154009B7782 /* FirebaseAuthCombine-Community in Frameworks */,
 				ED7F482B2C090154009B7782 /* FirebaseStorageCombine-Community in Frameworks */,
 				ED7F48192C090154009B7782 /* FirebaseInAppMessaging-Beta in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		EDA68D632BCD860900043CBA /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				EDA65A3A2C029D15009B2F80 /* SQLite in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -203,8 +177,7 @@
 		C3C9200A2AF4B6680023C272 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				C3C920092AF4B6680023C272 /* Health.app */,
-				EDA68D662BCD860900043CBA /* WatchIMU Watch App.app */,
+				C3C920092AF4B6680023C272 /* PuffPatterns - Yiyang.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -212,7 +185,8 @@
 		C3C9200B2AF4B6680023C272 /* Health */ = {
 			isa = PBXGroup;
 			children = (
-				ED919F8D2C3DFA0E00559D84 /* GoogleService-Info.plist */,
+				EDE3785A2CF6530F006E49C8 /* GoogleService-Info.plist */,
+				EDB5CDE92CDD410300DAFF50 /* RealTimePlotView.swift */,
 				EDF2FB592C124BB400C3E89A /* HealthRelease.entitlements */,
 				EDF4DE672BBA32C400411F6F /* Model */,
 				EDF4DE612BBA0D6A00411F6F /* Bluetooth */,
@@ -227,6 +201,7 @@
 				C3C9201A2AF4B66A0023C272 /* Info.plist */,
 				C38A11882AF639CE00B931F5 /* Health-Bridging-Header.h */,
 				ED6ACFD42B90E42F0038673D /* BluetoothViewController.swift */,
+				EDB5CDEB2CDD988700DAFF50 /* BluetoothDataViewController.swift */,
 			);
 			path = Health;
 			sourceTree = "<group>";
@@ -286,7 +261,6 @@
 			buildRules = (
 			);
 			dependencies = (
-				EDA68D722BCD860A00043CBA /* PBXTargetDependency */,
 			);
 			name = Health;
 			packageProductDependencies = (
@@ -321,27 +295,7 @@
 				ED7F482C2C090154009B7782 /* FirebaseVertexAI-Preview */,
 			);
 			productName = Health;
-			productReference = C3C920092AF4B6680023C272 /* Health.app */;
-			productType = "com.apple.product-type.application";
-		};
-		EDA68D652BCD860900043CBA /* WatchIMU Watch App */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = EDA68D772BCD860A00043CBA /* Build configuration list for PBXNativeTarget "WatchIMU Watch App" */;
-			buildPhases = (
-				EDA68D622BCD860900043CBA /* Sources */,
-				EDA68D632BCD860900043CBA /* Frameworks */,
-				EDA68D642BCD860900043CBA /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = "WatchIMU Watch App";
-			packageProductDependencies = (
-				EDA65A392C029D15009B2F80 /* SQLite */,
-			);
-			productName = "WatchIMU Watch App";
-			productReference = EDA68D662BCD860900043CBA /* WatchIMU Watch App.app */;
+			productReference = C3C920092AF4B6680023C272 /* PuffPatterns - Yiyang.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -357,9 +311,6 @@
 					C3C920082AF4B6680023C272 = {
 						CreatedOnToolsVersion = 14.3;
 						LastSwiftMigration = 1430;
-					};
-					EDA68D652BCD860900043CBA = {
-						CreatedOnToolsVersion = 15.0;
 					};
 				};
 			};
@@ -382,7 +333,6 @@
 			projectRoot = "";
 			targets = (
 				C3C920082AF4B6680023C272 /* Health */,
-				EDA68D652BCD860900043CBA /* WatchIMU Watch App */,
 			);
 		};
 /* End PBXProject section */
@@ -394,16 +344,7 @@
 			files = (
 				C3C920192AF4B66A0023C272 /* Launch.storyboard in Resources */,
 				C3C920162AF4B66A0023C272 /* Assets.xcassets in Resources */,
-				ED919F8E2C3DFA0E00559D84 /* GoogleService-Info.plist in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		EDA68D642BCD860900043CBA /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				EDA68D702BCD860A00043CBA /* Preview Assets.xcassets in Resources */,
-				EDA68D6D2BCD860A00043CBA /* Assets.xcassets in Resources */,
+				EDE3785B2CF6530F006E49C8 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -447,31 +388,12 @@
 				C3C920222AF4C08D0023C272 /* Utils.swift in Sources */,
 				EDF4C9872BC4979400B03630 /* StartScreenController.swift in Sources */,
 				ED6ACFD32B90E3AB0038673D /* HomeViewController.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		EDA68D622BCD860900043CBA /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				ED6E5F932BD1AFDA00905465 /* RunningBuffer.swift in Sources */,
-				EDA68D6B2BCD860900043CBA /* ContentView.swift in Sources */,
-				EDA68D692BCD860900043CBA /* WatchIMUApp.swift in Sources */,
-				EDC28C182C065B2800683509 /* NumberInputView.swift in Sources */,
-				EDA65A372C0299D5009B2F80 /* MotionDataManager.swift in Sources */,
-				ED8DB5C22BF7B4A800A29CE5 /* MotionManager.swift in Sources */,
+				EDB5CDEA2CDD410300DAFF50 /* RealTimePlotView.swift in Sources */,
+				EDB5CDEC2CDD988700DAFF50 /* BluetoothDataViewController.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
-
-/* Begin PBXTargetDependency section */
-		EDA68D722BCD860A00043CBA /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = EDA68D652BCD860900043CBA /* WatchIMU Watch App */;
-			targetProxy = EDA68D712BCD860A00043CBA /* PBXContainerItemProxy */;
-		};
-/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		C3C920172AF4B66A0023C272 /* Launch.storyboard */ = {
@@ -535,7 +457,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -589,7 +511,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
@@ -610,33 +532,44 @@
 				CODE_SIGN_ENTITLEMENTS = Health/Health.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 36227M38QG;
+				DEVELOPMENT_TEAM = RCA94FB8N8;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Health/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "PuffPatterns - Yiyang";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "We will use Bluetooth to connect with the e-cigarette monitoring device.";
 				INFOPLIST_KEY_NSBluetoothPeripheralUsageDescription = "We will use Bluetooth to connect with the e-cigarette monitoring device.";
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "We will read calendar events for research purposes.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Privacy - Health Share Usage Description";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Privacy - Health Update Usage Description";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "We need your health data for research purposes.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "We need to update your health data to keep your records current and accurate.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Privacy - Location When In Use Usage Description";
 				INFOPLIST_KEY_NSMotionUsageDescription = "Privacy - Motion Usage Description";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = Launch;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.yiyangwang.SmokingResearch;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-l\"FMDB\"",
+					"-l\"sqlite3\"",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.uncommonsenselab.frompuffstopatterns;
+				PRODUCT_NAME = "PuffPatterns - Yiyang";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OBJC_BRIDGING_HEADER = "Health/Health-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -651,103 +584,43 @@
 				CODE_SIGN_ENTITLEMENTS = Health/HealthRelease.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 36227M38QG;
+				DEVELOPMENT_TEAM = RCA94FB8N8;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Health/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "PuffPatterns - Yiyang";
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "We will use Bluetooth to connect with the e-cigarette monitoring device.";
 				INFOPLIST_KEY_NSBluetoothPeripheralUsageDescription = "We will use Bluetooth to connect with the e-cigarette monitoring device.";
 				INFOPLIST_KEY_NSCalendarsUsageDescription = "We will read calendar events for research purposes.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Privacy - Health Share Usage Description";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Privacy - Health Update Usage Description";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "We need your health data for research purposes.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "We need to update your health data to keep your records current and accurate.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Privacy - Location When In Use Usage Description";
 				INFOPLIST_KEY_NSMotionUsageDescription = "Privacy - Motion Usage Description";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = Launch;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				IPHONEOS_DEPLOYMENT_TARGET = 13.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.yiyangwang.SmokingResearch;
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-ObjC",
+					"-l\"FMDB\"",
+					"-l\"sqlite3\"",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.uncommonsenselab.frompuffstopatterns;
+				PRODUCT_NAME = "PuffPatterns - Yiyang";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_OBJC_BRIDGING_HEADER = "Health/Health-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
-		EDA68D752BCD860A00043CBA /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_ASSET_PATHS = "\"WatchIMU Watch App/Preview Content\"";
-				DEVELOPMENT_TEAM = 36227M38QG;
-				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu17;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = WatchIMU;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
-				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.example.yiyangwang.SmokingResearch;
-				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.yiyangwang.SmokingResearch.watchkitapp;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = watchos;
-				SKIP_INSTALL = YES;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 4;
-				WATCHOS_DEPLOYMENT_TARGET = 10.0;
-			};
-			name = Debug;
-		};
-		EDA68D762BCD860A00043CBA /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_ASSET_PATHS = "\"WatchIMU Watch App/Preview Content\"";
-				DEVELOPMENT_TEAM = 36227M38QG;
-				ENABLE_PREVIEWS = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu17;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = WatchIMU;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
-				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.example.yiyangwang.SmokingResearch;
-				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = NO;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.yiyangwang.SmokingResearch.watchkitapp;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = watchos;
-				SKIP_INSTALL = YES;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 4;
-				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
@@ -768,15 +641,6 @@
 			buildConfigurations = (
 				C3C9201E2AF4B66A0023C272 /* Debug */,
 				C3C9201F2AF4B66A0023C272 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		EDA68D772BCD860A00043CBA /* Build configuration list for PBXNativeTarget "WatchIMU Watch App" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				EDA68D752BCD860A00043CBA /* Debug */,
-				EDA68D762BCD860A00043CBA /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -950,11 +814,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = ED7F47F52C090154009B7782 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = "FirebaseVertexAI-Preview";
-		};
-		EDA65A392C029D15009B2F80 /* SQLite */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = EDA65A382C029D15009B2F80 /* XCRemoteSwiftPackageReference "SQLite.swift" */;
-			productName = SQLite;
 		};
 		EDF4DE652BBA0DEE00411F6F /* CoreBluetoothMock */ = {
 			isa = XCSwiftPackageProductDependency;

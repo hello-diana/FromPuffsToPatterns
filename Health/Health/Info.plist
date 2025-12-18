@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.research.yiyangwang.frompuffstopatterns</string>
+		<string>com.example.yiyangwang.SmokingResearch</string>
+		<string>com.yiyangwang.puffpatterns</string>
+	</array>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>We will read calendar events for research purposes.</string>
 	<key>NSUserNotificationsUsageDescription</key>

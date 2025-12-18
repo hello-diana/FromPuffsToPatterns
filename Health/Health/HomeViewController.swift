@@ -2,11 +2,13 @@
 //  HomeViewController.swift
 //  Health
 //
-//  Created by Shilin Wang on 2023/12/21.
+//  Created by Yiyang Wang and Shilin Wang.
 //
 
 import FirebaseCore
 import FirebaseFirestore
+import FirebaseAuth
+import FirebaseStorage
 import UIKit
 import UserNotifications
 import CoreBluetooth
@@ -14,6 +16,9 @@ import CoreLocation
 import CoreMotion
 import HealthKit
 import WatchConnectivity
+import CallKit
+import Network
+import SwiftUI
 
 class HomeViewController: UIViewController {
     private var centralManager: CBCentralManager!
@@ -55,11 +60,21 @@ class HomeViewController: UIViewController {
 
     var switch_btn: UISwitch!
     
+    var puff_btn: UIButton!
+    
     var ble_conn_btn: UIButton!
     
     var ble_disconn_btn: UIButton!
 
     var timer: Timer?
+    
+    var uploadTimers: [Timer] = []
+    
+    let uploadTimes = [(hour: 9, minute: 0), (hour: 21, minute: 0)] // Example times: 9 AM, 9 PM
+    
+    var ema_prompted = 0
+    
+    var maxRetries = 3
 
     /* ┄┅┄┅┄┅┄┅┄＊ ┄┅┄┅┄┅┄┅┄＊ ┄┅┄┅┄┅┄┅┄*
      * // MARK: - Data Variables
@@ -80,6 +95,8 @@ class HomeViewController: UIViewController {
     private var heart_rate = 0.0
 
     private var electrodermal = 0.0
+    
+    private var wristTemperature = 0.0
 
     private var timestamp: Int64 = 0
     
@@ -88,30 +105,100 @@ class HomeViewController: UIViewController {
     private var prev_bluetooth_timestamp: Int64 = 0
 
     var db = Firestore.firestore()
+    
+    let storage = Storage.storage()
 
     var ref: DocumentReference?
 
     private var first_enter = false
     
     var watchSessionUrl: URL!
+    
+    var phone_url: URL!
+    
+    var screen: String!
+    
+    var on_call: Bool!
+    
+    var batteryLevel: Float!
+    
+    var batteryState: UIDevice.BatteryState!
+    
+    var wifi_connected: Bool!
+    
+    var mag_x_text = UILabel()
+    
+    var mag_y_text = UILabel()
+    
+    var mag_z_text = UILabel()
+    
+    var acc_x_text = UILabel()
+    
+    var acc_y_text = UILabel()
+    
+    var acc_z_text = UILabel()
+    
+    var gyro_x_text = UILabel()
+    
+    var gyro_y_text = UILabel()
+    
+    var gyro_z_text = UILabel()
+    
+    var touch_text = UILabel()
+    
+    var currentTime: Int64 = 0
+    
+    private var realTimePlotView: RealTimePlotView!
+
 
     override func viewDidLoad() {
         super.viewDidLoad()
         
+        print("View loaded.")
+        
         self.db = Firestore.firestore()
+        
+        currentTime = Int64(Date().timeIntervalSince1970 * 1000)
 
         // Request User Authorization
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
             if granted {
+                print("User notification granted.")
             } else {
+                print("User notification not granted.")
             }
         }
         UNUserNotificationCenter.current().delegate = self
-        scheduleDailyNotifications()
         
-        title = "Participant ID #" + number
+        scheduleDailyNotifications()
+        scheduleUploadTasks()
+        
+        UIDevice.current.isBatteryMonitoringEnabled = true
+        
+        batteryLevel = UIDevice.current.batteryLevel
+        batteryState = UIDevice.current.batteryState
+        
+        NotificationCenter.default.addObserver(self, selector: #selector(batteryLevelDidChange), name: UIDevice.batteryLevelDidChangeNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(batteryStateDidChange), name: UIDevice.batteryStateDidChangeNotification, object: nil)
+        
+        // Add observers for screen state notifications
+        NotificationCenter.default.addObserver(self, selector: #selector(screenDidLock), name: UIApplication.protectedDataWillBecomeUnavailableNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(screenDidUnlock), name: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil)
+        
+        self.title = "Participant ID #" + number
+        self.navigationController?.navigationBar.titleTextAttributes = [
+            .foregroundColor: UIColor.black
+        ]
         view.backgroundColor = .white
         navigationItem.hidesBackButton = true
+        
+        guard let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else {
+            fatalError("Unable to access documents directory")
+        }
+
+        phone_url = documents.appendingPathComponent("db.sqlite")
+        
+        print("phone url", phone_url)
         
         if WCSession.isSupported() {
             let session = WCSession.default
@@ -133,18 +220,97 @@ class HomeViewController: UIViewController {
         containerView.addSubview(calendar_btn)
         calendar_btn.translatesAutoresizingMaskIntoConstraints = false
         
-        bleStatus.text = "BLE Status: "
+        let upload_btn = UIButton(type: .custom)
+        setupButton(upload_btn, title: "Upload", action: #selector(startUpload))
+        containerView.addSubview(upload_btn)
+        upload_btn.translatesAutoresizingMaskIntoConstraints = false
+        
+        bleStatus.text = "BLE Status"
         bleStatus.textAlignment = .left
+        bleStatus.textColor = UIColor.black
         containerView.addSubview(bleStatus)
         bleStatus.translatesAutoresizingMaskIntoConstraints = false
         
         bleConnection.text = "Not Initiated"
         bleConnection.textAlignment = .left
+        bleConnection.textColor = UIColor.black
+        bleConnection.font = UIFont.systemFont(ofSize: 16)
         containerView.addSubview(bleConnection)
         bleConnection.translatesAutoresizingMaskIntoConstraints = false
         
+        mag_x_text.text = "mag_x: none"
+        mag_x_text.textAlignment = .left
+        mag_x_text.textColor = UIColor.black
+        mag_x_text.font = UIFont.systemFont(ofSize: 12)
+        containerView.addSubview(mag_x_text)
+        mag_x_text.translatesAutoresizingMaskIntoConstraints = false
+        
+        mag_y_text.text = "mag_y: none"
+        mag_y_text.textAlignment = .left
+        mag_y_text.textColor = UIColor.black
+        mag_y_text.font = UIFont.systemFont(ofSize: 12)
+        containerView.addSubview(mag_y_text)
+        mag_y_text.translatesAutoresizingMaskIntoConstraints = false
+        
+        mag_z_text.text = "mag_z: none"
+        mag_z_text.textAlignment = .left
+        mag_z_text.textColor = UIColor.black
+        mag_z_text.font = UIFont.systemFont(ofSize: 12)
+        containerView.addSubview(mag_z_text)
+        mag_z_text.translatesAutoresizingMaskIntoConstraints = false
+        
+        acc_x_text.text = "acc_x: none"
+        acc_x_text.textAlignment = .left
+        acc_x_text.textColor = UIColor.black
+        acc_x_text.font = UIFont.systemFont(ofSize: 12)
+        containerView.addSubview(acc_x_text)
+        acc_x_text.translatesAutoresizingMaskIntoConstraints = false
+        
+        acc_y_text.text = "acc_y: none"
+        acc_y_text.textAlignment = .left
+        acc_y_text.textColor = UIColor.black
+        acc_y_text.font = UIFont.systemFont(ofSize: 12)
+        containerView.addSubview(acc_y_text)
+        acc_y_text.translatesAutoresizingMaskIntoConstraints = false
+        
+        acc_z_text.text = "acc_z: none"
+        acc_z_text.textAlignment = .left
+        acc_z_text.textColor = UIColor.black
+        acc_z_text.font = UIFont.systemFont(ofSize: 12)
+        containerView.addSubview(acc_z_text)
+        acc_z_text.translatesAutoresizingMaskIntoConstraints = false
+        
+        gyro_x_text.text = "gyro_x: none"
+        gyro_x_text.textAlignment = .left
+        gyro_x_text.textColor = UIColor.black
+        gyro_x_text.font = UIFont.systemFont(ofSize: 12)
+        containerView.addSubview(gyro_x_text)
+        gyro_x_text.translatesAutoresizingMaskIntoConstraints = false
+        
+        gyro_y_text.text = "gyro_y: none"
+        gyro_y_text.textAlignment = .left
+        gyro_y_text.textColor = UIColor.black
+        gyro_y_text.font = UIFont.systemFont(ofSize: 12)
+        containerView.addSubview(gyro_y_text)
+        gyro_y_text.translatesAutoresizingMaskIntoConstraints = false
+        
+        gyro_z_text.text = "gyro_z: none"
+        gyro_z_text.textAlignment = .left
+        gyro_z_text.textColor = UIColor.black
+        gyro_z_text.font = UIFont.systemFont(ofSize: 12)
+        containerView.addSubview(gyro_z_text)
+        gyro_z_text.translatesAutoresizingMaskIntoConstraints = false
+        
+        touch_text.text = "touch: none"
+        touch_text.textAlignment = .left
+        touch_text.textColor = UIColor.black
+        touch_text.font = UIFont.systemFont(ofSize: 12)
+        containerView.addSubview(touch_text)
+        touch_text.translatesAutoresizingMaskIntoConstraints = false
+        
         sensorDataLabel.text = "Sensor Data: "
         sensorDataLabel.textAlignment = .left
+        sensorDataLabel.textColor = UIColor.black
         containerView.addSubview(sensorDataLabel)
         sensorDataLabel.translatesAutoresizingMaskIntoConstraints = false
         
@@ -164,6 +330,11 @@ class HomeViewController: UIViewController {
         containerView.addSubview(clear_btn)
         clear_btn.translatesAutoresizingMaskIntoConstraints = false
         
+//        puff_btn = UIButton(type: .custom)
+//        setupButton(puff_btn, title: "Record Puff", action: #selector(configPuffRecord))
+//        containerView.addSubview(puff_btn)
+//        puff_btn.translatesAutoresizingMaskIntoConstraints = false
+        
         ble_conn_btn = UIButton(type: .custom)
         setupButton(ble_conn_btn, title: "BLE Connect", action: #selector(configBleConnect))
         containerView.addSubview(ble_conn_btn)
@@ -174,17 +345,29 @@ class HomeViewController: UIViewController {
         containerView.addSubview(ble_disconn_btn)
         ble_disconn_btn.translatesAutoresizingMaskIntoConstraints = false
         
+        ble_conn_btn.isUserInteractionEnabled = true
+        ble_disconn_btn.isUserInteractionEnabled = true
+        
+//        realTimePlotView = RealTimePlotView()
+//        let hostingController = UIHostingController(rootView: realTimePlotView)
+//        addChild(hostingController)
+//        hostingController.view.frame = CGRect(x: 0, y: 0, width: 300, height: 300)
+//        view.addSubview(hostingController.view)
+//        hostingController.didMove(toParent: self)
+//        hostingController.view.translatesAutoresizingMaskIntoConstraints = false
+        
         // Constraints for Container View
         NSLayoutConstraint.activate([
             containerView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             containerView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             containerView.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 0.8),
-            containerView.heightAnchor.constraint(equalTo: view.heightAnchor, multiplier: 0.6), // Adjust this as needed
+            containerView.heightAnchor.constraint(equalTo: view.heightAnchor, multiplier: 0.7), // Adjust this as needed
         ])
+    
         
         NSLayoutConstraint.activate([
             sensorDataLabel.topAnchor.constraint(equalTo: containerView.topAnchor, constant: 10),
-            sensorDataLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 50),
+            sensorDataLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 48),
             sensorDataLabel.heightAnchor.constraint(equalToConstant: 44),
             sensorDataLabel.widthAnchor.constraint(equalToConstant: 100),
         ])
@@ -195,61 +378,151 @@ class HomeViewController: UIViewController {
         ])
         
         NSLayoutConstraint.activate([
-            import_btn.topAnchor.constraint(equalTo: sensorDataLabel.bottomAnchor, constant: 20),
-            import_btn.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 50),
+            import_btn.topAnchor.constraint(equalTo: sensorDataLabel.bottomAnchor, constant: 16),
+            import_btn.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 48),
             import_btn.heightAnchor.constraint(equalToConstant: 44),
-            import_btn.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.85),
+            import_btn.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.40),
         ])
         
+//        NSLayoutConstraint.activate([
+//            puff_btn.topAnchor.constraint(equalTo: import_btn.bottomAnchor, constant: 20),
+//            puff_btn.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 50),
+//            puff_btn.heightAnchor.constraint(equalToConstant: 44),
+//            puff_btn.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.85),
+//        ])
+        
         NSLayoutConstraint.activate([
-            clear_btn.topAnchor.constraint(equalTo: import_btn.bottomAnchor, constant: 20),
-            clear_btn.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 50),
+            clear_btn.topAnchor.constraint(equalTo: sensorDataLabel.bottomAnchor, constant: 16),
+            clear_btn.leadingAnchor.constraint(equalTo: import_btn.trailingAnchor, constant: 12),
             clear_btn.heightAnchor.constraint(equalToConstant: 44),
-            clear_btn.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.85),
+            clear_btn.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.40),
         ])
         
         NSLayoutConstraint.activate([
-            calendar_btn.topAnchor.constraint(equalTo: clear_btn.bottomAnchor, constant: 20),
-            calendar_btn.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 50),
+            upload_btn.topAnchor.constraint(equalTo: clear_btn.bottomAnchor, constant: 16),
+            upload_btn.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 48),
+            upload_btn.heightAnchor.constraint(equalToConstant: 44),
+            upload_btn.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.85),
+        ])
+        
+        NSLayoutConstraint.activate([
+            calendar_btn.topAnchor.constraint(equalTo: upload_btn.bottomAnchor, constant: 16),
+            calendar_btn.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 48),
             calendar_btn.heightAnchor.constraint(equalToConstant: 44),
             calendar_btn.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.40),
         ])
         
         NSLayoutConstraint.activate([
-            push_btn.topAnchor.constraint(equalTo: clear_btn.bottomAnchor, constant: 20),
-            push_btn.leadingAnchor.constraint(equalTo: calendar_btn.trailingAnchor, constant: 20),
+            push_btn.topAnchor.constraint(equalTo: upload_btn.bottomAnchor, constant: 16),
+            push_btn.leadingAnchor.constraint(equalTo: calendar_btn.trailingAnchor, constant: 12),
             push_btn.heightAnchor.constraint(equalToConstant: 44),
             push_btn.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.40),
         ])
         
-        
         NSLayoutConstraint.activate([
-            bleStatus.topAnchor.constraint(equalTo: calendar_btn.bottomAnchor, constant: 50),
-            bleStatus.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 50),
-            bleStatus.heightAnchor.constraint(equalToConstant: 44),
+            bleStatus.topAnchor.constraint(equalTo: push_btn.bottomAnchor, constant: 32),
+            bleStatus.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 48),
+            bleStatus.heightAnchor.constraint(equalToConstant: 20),
             bleStatus.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.85),
         ])
         
         NSLayoutConstraint.activate([
-            bleConnection.topAnchor.constraint(equalTo: bleStatus.bottomAnchor),
-            bleConnection.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 50),
-            bleConnection.heightAnchor.constraint(equalToConstant: 44),
+            bleConnection.topAnchor.constraint(equalTo: bleStatus.bottomAnchor, constant: 16),
+            bleConnection.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 48),
+            bleConnection.heightAnchor.constraint(equalToConstant: 20),
             bleConnection.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.85),
         ])
         
         NSLayoutConstraint.activate([
-            ble_conn_btn.topAnchor.constraint(equalTo: bleConnection.bottomAnchor, constant: 20),
-            ble_conn_btn.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 50),
+            ble_conn_btn.topAnchor.constraint(equalTo: bleConnection.bottomAnchor, constant: 16),
+            ble_conn_btn.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 48),
             ble_conn_btn.heightAnchor.constraint(equalToConstant: 44),
             ble_conn_btn.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.40),
         ])
         
         NSLayoutConstraint.activate([
-            ble_disconn_btn.topAnchor.constraint(equalTo: bleConnection.bottomAnchor, constant: 20),
-            ble_disconn_btn.leadingAnchor.constraint(equalTo: ble_conn_btn.trailingAnchor, constant: 20),
+            ble_disconn_btn.topAnchor.constraint(equalTo: bleConnection.bottomAnchor, constant: 16),
+            ble_disconn_btn.leadingAnchor.constraint(equalTo: ble_conn_btn.trailingAnchor, constant: 12),
             ble_disconn_btn.heightAnchor.constraint(equalToConstant: 44),
             ble_disconn_btn.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.40),
         ])
+        
+        NSLayoutConstraint.activate([
+            mag_x_text.topAnchor.constraint(equalTo: ble_conn_btn.bottomAnchor, constant: 16),
+            mag_x_text.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 48),
+            mag_x_text.heightAnchor.constraint(equalToConstant: 15),
+            mag_x_text.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.4),
+        ])
+        
+        NSLayoutConstraint.activate([
+            mag_y_text.topAnchor.constraint(equalTo: ble_conn_btn.bottomAnchor, constant: 16),
+            mag_y_text.leadingAnchor.constraint(equalTo: mag_x_text.trailingAnchor, constant: 12),
+            mag_y_text.heightAnchor.constraint(equalToConstant: 15),
+            mag_y_text.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.4),
+        ])
+        
+        NSLayoutConstraint.activate([
+            mag_z_text.topAnchor.constraint(equalTo: mag_x_text.bottomAnchor, constant: 8),
+            mag_z_text.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 48),
+            mag_z_text.heightAnchor.constraint(equalToConstant: 15),
+            mag_z_text.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.4),
+        ])
+        
+        NSLayoutConstraint.activate([
+            acc_x_text.topAnchor.constraint(equalTo: mag_x_text.bottomAnchor, constant: 8),
+            acc_x_text.leadingAnchor.constraint(equalTo: mag_z_text.trailingAnchor, constant: 12),
+            acc_x_text.heightAnchor.constraint(equalToConstant: 15),
+            acc_x_text.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.4),
+        ])
+        
+        NSLayoutConstraint.activate([
+            acc_y_text.topAnchor.constraint(equalTo: mag_z_text.bottomAnchor, constant: 8),
+            acc_y_text.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 48),
+            acc_y_text.heightAnchor.constraint(equalToConstant: 15),
+            acc_y_text.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.4),
+        ])
+        
+        NSLayoutConstraint.activate([
+            acc_z_text.topAnchor.constraint(equalTo: mag_z_text.bottomAnchor, constant: 8),
+            acc_z_text.leadingAnchor.constraint(equalTo: acc_y_text.trailingAnchor, constant: 12),
+            acc_z_text.heightAnchor.constraint(equalToConstant: 15),
+            acc_z_text.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.4),
+        ])
+        
+        NSLayoutConstraint.activate([
+            gyro_x_text.topAnchor.constraint(equalTo: acc_y_text.bottomAnchor, constant: 8),
+            gyro_x_text.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 48),
+            gyro_x_text.heightAnchor.constraint(equalToConstant: 15),
+            gyro_x_text.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.4),
+        ])
+        
+        NSLayoutConstraint.activate([
+            gyro_y_text.topAnchor.constraint(equalTo: acc_y_text.bottomAnchor, constant: 8),
+            gyro_y_text.leadingAnchor.constraint(equalTo: gyro_x_text.trailingAnchor, constant: 12),
+            gyro_y_text.heightAnchor.constraint(equalToConstant: 15),
+            gyro_y_text.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.4),
+        ])
+        
+        NSLayoutConstraint.activate([
+            gyro_z_text.topAnchor.constraint(equalTo: gyro_x_text.bottomAnchor, constant: 8),
+            gyro_z_text.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 48),
+            gyro_z_text.heightAnchor.constraint(equalToConstant: 15),
+            gyro_z_text.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.4),
+        ])
+        
+        NSLayoutConstraint.activate([
+            touch_text.topAnchor.constraint(equalTo: gyro_x_text.bottomAnchor, constant: 8),
+            touch_text.leadingAnchor.constraint(equalTo: gyro_z_text.trailingAnchor, constant: 12),
+            touch_text.heightAnchor.constraint(equalToConstant: 15),
+            touch_text.widthAnchor.constraint(equalTo: containerView.widthAnchor, multiplier: 0.4),
+        ])
+        
+//        NSLayoutConstraint.activate([
+//            hostingController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+//            hostingController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+//            hostingController.view.heightAnchor.constraint(equalToConstant: 300),
+//            hostingController.view.topAnchor.constraint(equalTo: ble_conn_btn.bottomAnchor, constant: 50)
+//        ])
 
 
         func setupButton(_ button: UIButton, title: String, action: Selector) {
@@ -270,22 +543,90 @@ class HomeViewController: UIViewController {
             switch_btn.isOn = true
             configBeginEvent()
         }
+        
+        startScanning()
+    }
+    
+    func updatePlot(magNumber: Int, currentTime: Int64) {
+        DataProvider.shared.newData = MagnetometerData.init(time: currentTime, magnetomer: magNumber)
     }
     
     deinit {
         print("=======")
+        NotificationCenter.default.removeObserver(self)
+    }
+    
+    func isConnectedToWiFi() -> Bool {
+
+        let monitor = NWPathMonitor()
+
+        return !monitor.currentPath.isExpensive
+    }
+    
+    @objc func batteryLevelDidChange(_ notification: Notification) {
+        batteryLevel = UIDevice.current.batteryLevel
+        print(batteryLevel as Any)
+    }
+    
+    @objc func batteryStateDidChange(_ notification: Notification) {
+        switch batteryState {
+            case .unplugged, .unknown:
+                // unplugged = 1
+                // unknown = 0
+                batteryState = UIDevice.current.batteryState
+                print("not charging")
+            case .charging, .full:
+                // charging = 2
+                // full = 3
+                batteryState = UIDevice.current.batteryState
+                print("charging or full")
+            case .none:
+                batteryState = UIDevice.current.batteryState
+                print("none")
+            @unknown default:
+                batteryState = UIDevice.current.batteryState
+                print("other unknown")
+        }
     }
     
     private func scheduleDailyNotifications() {
         let notificationTimes = [
             createNotificationTime(hour: 9, minute: 0),   // 9:00 AM
-            createNotificationTime(hour: 12, minute: 0),  // 12:00 PM
-            createNotificationTime(hour: 15, minute: 0),  // 3:00 PM
-            createNotificationTime(hour: 18, minute: 0)   // 6:00 PM
+//            createNotificationTime(hour: 12, minute: 0),  // 12:00 PM
+//            createNotificationTime(hour: 15, minute: 0),  // 3:00 PM
+            createNotificationTime(hour: 21, minute: 0)   // 9:00 PM
         ]
 
         for time in notificationTimes {
             scheduleNotification(at: time)
+        }
+    }
+    
+    private func scheduleUploadTasks() {
+        let now = Date()
+        let calendar = Calendar.current
+        
+        for dayOffset in 0..<7 { // Schedule for the next 7 days
+            for time in uploadTimes {
+                var nextDateComponents = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: now)
+                nextDateComponents.hour = time.hour
+                nextDateComponents.minute = time.minute
+                nextDateComponents.second = 0
+                
+                guard let nextDate = calendar.date(from: nextDateComponents) else { continue }
+                
+                // Move to the specified day in the future
+                var futureDateComponents = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: nextDate)
+                futureDateComponents.day! += dayOffset
+                
+                guard let futureDate = calendar.date(from: futureDateComponents) else { continue }
+                
+                let timeInterval = futureDate.timeIntervalSince(now)
+                
+                // Schedule the timer
+                let timer = Timer.scheduledTimer(timeInterval: timeInterval, target: self, selector: #selector(startUpload), userInfo: nil, repeats: false)
+                uploadTimers.append(timer)
+            }
         }
     }
 
@@ -297,6 +638,7 @@ class HomeViewController: UIViewController {
     }
 
     private func scheduleNotification(at dateComponents: DateComponents) {
+        hapticFeedback()
         let content = UNMutableNotificationContent()
         content.title = "To-Do: Complete survey"
         content.body = "Please click me to start a short 1-min survey!"
@@ -316,16 +658,90 @@ class HomeViewController: UIViewController {
         }
     }
     
+    @objc func screenDidLock() {
+        print("Screen is locked (off).")
+        // Perform actions needed when the screen is locked
+        screen = "off"
+    }
+
+    @objc func screenDidUnlock() {
+        print("Screen is unlocked (on).")
+        // Perform actions needed when the screen is unlocked
+        screen = "on"
+    }
+    
+    private func isOnPhoneCall() {
+        for call in CXCallObserver().calls {
+            if call.hasEnded == false {
+                on_call = true
+                return
+            }
+        }
+        on_call = false
+    }
+    
     func startScanning() -> Void {
       // Start Scanning
         print("Start scanning...")
-        centralManager?.scanForPeripherals(withServices: [CBUUIDs.BLEService_UUID])
+        centralManager?.scanForPeripherals(withServices: [CBUUIDs.BLEService_UUIDs[Int(number)!]])
         bleConnection.text = "Scanning..."
         disconnect = false
     }
     
     @objc func configBleConnect() {
+        hapticFeedback()
+        print("Connect button pressed")
+        
         startScanning()
+    }
+    
+    @objc func configPuffRecord() {
+        hapticFeedback()
+        
+        let table_name = "puff_table_" + number
+        print("Table name \(table_name)")
+        
+        let timestamp = Int64(Date().timeIntervalSince1970 * 1000)
+        
+        let fmdb = FMDatabase(url: self.phone_url)
+
+        if !fmdb.open() {
+            fatalError("Unable to open database")
+        }
+
+        if !fmdb.executeStatements("CREATE TABLE IF NOT EXISTS \(table_name) (id INTEGER PRIMARY KEY AUTOINCREMENT, timestamp INT, timestamp_diff INT)") {
+            fatalError("Unable to create table")
+        }
+        
+        print("Database table opened")
+
+        // Begin Transaction
+        fmdb.beginTransaction()
+        
+        let timestamp_diff = timestamp - prev_bluetooth_timestamp
+        
+        do {
+            // SQL statement to insert the data
+            let sql = "INSERT INTO \(table_name) (timestamp, timestamp_diff) VALUES (?, ?)"
+
+            let arr = [timestamp, timestamp_diff] as [Any]
+
+            try fmdb.executeUpdate(sql, values: arr)
+
+            // Commit Transaction
+            fmdb.commit()
+            
+            prev_bluetooth_timestamp = timestamp
+        } catch {
+            // Roll Back Transaction when Error
+            fmdb.rollback()
+            print("Error: \(error)")
+        }
+
+        // Close DB Connection
+        fmdb.close()
+        
+        self.showAlert(title: "Notice", message: "Your puff is recorded.")
     }
     
     func stopScanning() -> Void {
@@ -339,6 +755,7 @@ class HomeViewController: UIViewController {
     }
     
     func disconnectFromDevice () {
+        hapticFeedback()
         stopScanning()
         bleConnection.text = "Stopped Scanning"
         disconnect = true
@@ -350,6 +767,7 @@ class HomeViewController: UIViewController {
      }
     
     @objc func configBleDisconnect() {
+        print("Disconnect from device")
         disconnectFromDevice()
     }
     
@@ -376,111 +794,200 @@ class HomeViewController: UIViewController {
             }
         }
     }
+    
+    private func hapticFeedback() {
+        let generator = UIImpactFeedbackGenerator(style: .medium)
+        generator.impactOccurred()
+    }
+    
+    @objc func startUpload() {
+        hapticFeedback()
+        uploadToStorage(url: phone_url!, retries: 0)
+    }
+    
+    func uploadToStorage(url: URL, retries: Int) {
+        // Create a storage reference from our storage service
+        let storageRef = storage.reference()
 
-    @objc func configCalendarEvent() {
-        let events = Utils.calendarInfoEvent()
+        // Create a reference to the file you want to upload
+        let fileRef = storageRef.child("mobile_" + number)
 
-
-        var ref: DocumentReference?
-
-        let table_name = "hk_calendar_table_" + number
-
-        upload()
-
-        func upload() {
-            let group = DispatchGroup()
-            var error = false
-
-            /// 上传至 firebase
-            for event in events {
-                group.enter()
-                DispatchQueue.global().async(group: group) {
-                    ref = self.db.collection(table_name).addDocument(data: [
-                        "title": event.title,
-                        "start_date": event.start_date,
-                        "end_date": event.end_date,
-                        "location": event.location,
-                        "latitude": event.latitude,
-                        "longitude": event.longitude
-
-                    ]) { err in
-                        if let err = err {
-                            print("Error adding document: \(err)")
-                            error = true
-                        } else {
-                            print("Document added with ID: \(ref?.documentID ?? "")")
-                        }
-
-                        group.leave()
-                    }
+        // Upload the file to the path "/fileRef folder"
+        let uploadTask = fileRef.putFile(from: url, metadata: nil) { metadata, error in
+            guard let metadata = metadata else {
+                // Uh-oh, an error occurred!
+                if retries < self.maxRetries {
+                    print("Retrying upload (\(retries + 1))...")
+                    self.uploadToStorage(url: url, retries: retries + 1)
+                    self.showAlert(title: "Upload", message: "Retrying upload (\(retries + 1))...")
+                } else {
+                    print("Upload failed after \(self.maxRetries) retries")
+                    self.showAlert(title: "Upload", message: "Upload failed after \(self.maxRetries) retries.")
                 }
+                return
             }
+          // Metadata contains file metadata such as size, content-type.
+          let size = metadata.size
+          // You can also access to download URL after upload.
+            fileRef.downloadURL { (url, error) in
+            guard let downloadURL = url else {
+              // Uh-oh, an error occurred!
+              return
+            }
+          }
+        }
+        
+        // Listen for state changes, errors, and completion of the upload.
+        uploadTask.observe(.resume) { snapshot in
+          // Upload resumed, also fires when the upload starts
+            print("Upload resumed, also fires when the upload starts")
+            self.showAlert(title: "Upload", message: "Upload resumed.")
+        }
 
-            group.notify(queue: DispatchQueue.main) {
-                if events.count == 0 {
-                    let alert = UIAlertController(title: "Notice", message: "There is no calendar event for today.", preferredStyle: .alert)
-                    let action = UIAlertAction(title: "Close", style: .cancel) { _ in
-                        self.dismiss(animated: true)
-                    }
-                    alert.addAction(action)
-                    self.present(alert, animated: true, completion: nil)
-                } else if error == false {
-                    let alert = UIAlertController(title: "Notice", message: "Calendar events have been uploaded successfully.", preferredStyle: .alert)
-                    let action = UIAlertAction(title: "Close", style: .cancel) { _ in
-                        self.dismiss(animated: true)
-                    }
-                    alert.addAction(action)
-                    self.present(alert, animated: true, completion: nil)
-                } else if error == true {
-                    let alert = UIAlertController(title: "Notice", message: "error", preferredStyle: .alert)
-                    let action = UIAlertAction(title: "Close", style: .cancel) { _ in
-                        self.dismiss(animated: true)
-                    }
-                    alert.addAction(action)
-                    self.present(alert, animated: true, completion: nil)
+        uploadTask.observe(.pause) { snapshot in
+          // Upload paused
+            print("Upload paused")
+            self.showAlert(title: "Upload", message: "Upload paused.")
+        }
+
+        uploadTask.observe(.progress) { snapshot in
+          // Upload reported progress
+          let percentComplete = 100.0 * Double(snapshot.progress!.completedUnitCount)
+            / Double(snapshot.progress!.totalUnitCount)
+        }
+
+        uploadTask.observe(.success) { snapshot in
+          // Upload completed successfully
+            print("Upload completed successfully")
+            self.showAlert(title: "Upload", message: "Upload completed successfully!")
+        }
+
+        uploadTask.observe(.failure) { snapshot in
+          if let error = snapshot.error as? NSError {
+            switch (StorageErrorCode(rawValue: error.code)!) {
+            case .objectNotFound:
+              // File doesn't exist
+                print("File doesn't exist")
+                self.showAlert(title: "Upload", message: "File doesn't exist.")
+              break
+            case .unauthorized:
+              // User doesn't have permission to access file
+                print("User doesn't have permission to access file")
+                self.showAlert(title: "Upload", message: "User doesn't have permission to access file.")
+              break
+            case .cancelled:
+              // User canceled the upload
+                print("User canceled the upload")
+                self.showAlert(title: "Upload", message: "User canceled the upload.")
+              break
+
+            /* ... */
+
+            case .unknown:
+              // Unknown error occurred, inspect the server response
+                print("Unknown error occurred, inspect the server response")
+                self.showAlert(title: "Upload", message: "Unknown error occurred, inspect the server response.")
+              break
+            default:
+              // A separate error occurred. This is a good place to retry the upload.
+                if retries < self.maxRetries {
+                    print("Retrying upload (\(retries + 1))...")
+                    self.uploadToStorage(url: url, retries: retries + 1)
+                    self.showAlert(title: "Upload", message: "Retrying upload (\(retries + 1))...")
+                } else {
+                    print("Upload failed after \(self.maxRetries) retries")
+                    self.showAlert(title: "Upload", message: "Upload failed after \(self.maxRetries) retries.")
                 }
-//                if (self.switch_btn.isOn == false) {
-//                    self.db.terminate()
-//                }
+              break
             }
+          }
         }
     }
     
-    func uploadBluetoothEvents(decimalCurrentVal: Decimal, touchVal: Int) {
+    @objc func configCalendarEvent() {
+        hapticFeedback()
+        let events = Utils.calendarInfoEvent()
+        let table_name = "calendar_table_" + number
 
-        var ref: DocumentReference?
+        upload(events: events, table_name: table_name)
+    }
+    
+    func upload(events: [Utils.Events], table_name: String) {
+        let group = DispatchGroup()
+        var errorOccurred = false
 
-        let table_name = "hk_bluetooth_table_" + number
+        for event in events {
+            group.enter()
+            DispatchQueue.global().async(group: group) {
+                let fmdb = FMDatabase(url: self.phone_url)
+
+                if !fmdb.open() {
+                    print("Unable to open database")
+                    errorOccurred = true
+                    group.leave()
+                    return
+                }
+
+                if !fmdb.executeStatements("CREATE TABLE IF NOT EXISTS \(table_name) (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, start_date TEXT, end_date TEXT, location TEXT, latitude DOUBLE, longitude DOUBLE)") {
+                    print("Unable to create table")
+                    errorOccurred = true
+                    fmdb.close()
+                    group.leave()
+                    return
+                }
+
+                fmdb.beginTransaction()
+                do {
+                    let sql = "INSERT INTO \(table_name) (title, start_date, end_date, location, latitude, longitude) VALUES (?, ?, ?, ?, ?, ?)"
+                    let arr: [Any] = [event.title, event.start_date, event.end_date, event.location, event.latitude, event.longitude]
+
+                    try fmdb.executeUpdate(sql, values: arr)
+                    fmdb.commit()
+                } catch {
+                    fmdb.rollback()
+                    print("Error: \(error)")
+                    errorOccurred = true
+                }
+
+                fmdb.close()
+                group.leave()
+            }
+        }
+
+        group.notify(queue: DispatchQueue.main) {
+            if events.isEmpty {
+                self.showAlert(title: "Notice", message: "There is no calendar event for the next week.")
+            } else if !errorOccurred {
+                self.showAlert(title: "Notice", message: "Calendar events have been saved successfully.")
+            } else {
+                self.showAlert(title: "Notice", message: "An error occurred while saving calendar events.")
+            }
+        }
+    }
+
+    func showAlert(title: String, message: String) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        let action = UIAlertAction(title: "Close", style: .cancel) { _ in
+            self.dismiss(animated: true, completion: nil)
+        }
+        alert.addAction(action)
+        self.present(alert, animated: true, completion: nil)
+    }
+    
+    func uploadBluetoothEvents(mag_x: Int, mag_y: Int, mag_z: Int, acc_x: Int, acc_y: Int, acc_z: Int, gyro_x: Int, gyro_y: Int, gyro_z: Int, touch: Int) {
+
+        let table_name = "bluetooth_table_" + number
         print("Table name \(table_name)")
         
         let timestamp = Int64(Date().timeIntervalSince1970 * 1000)
         
-        ref = self.db.collection(table_name).addDocument(data: [
-            "current": decimalCurrentVal,
-            "touch": touchVal,
-            "timestamp": timestamp,
-            "timestamp_diff": timestamp - prev_bluetooth_timestamp
-        ]) { [weak self] err in
-            if let err = err {
-                print("Error adding document: \(err)")
-            } else {
-                print("Document added with ID: \(ref?.documentID ?? "")")
-            }
-        }
-        
-        /// 获取数据库存储路径
-        guard let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else {
-            fatalError("Unable to access documents directory")
-        }
-
-        let url = documents.appendingPathComponent("db.sqlite")
-        let fmdb = FMDatabase(url: url)
+        let fmdb = FMDatabase(url: self.phone_url)
 
         if !fmdb.open() {
             fatalError("Unable to open database")
         }
 
-        if !fmdb.executeStatements("CREATE TABLE IF NOT EXISTS \(table_name) (id INTEGER PRIMARY KEY AUTOINCREMENT, current INT, touch CHAR, timestamp INT, timestamp_diff INT)") {
+        if !fmdb.executeStatements("CREATE TABLE IF NOT EXISTS \(table_name) (id INTEGER PRIMARY KEY AUTOINCREMENT, mag_x INT, mag_y INT, mag_z INT, acc_x INT, acc_y INT, acc_z INT, gyro_x INT, gyro_y INT, gyro_z INT, touch INT, timestamp INT, timestamp_diff INT)") {
             fatalError("Unable to create table")
         }
         
@@ -493,9 +1000,9 @@ class HomeViewController: UIViewController {
         
         do {
             // SQL statement to insert the data
-            let sql = "INSERT INTO \(table_name) (current, touch, timestamp, timestamp_diff) VALUES (?, ?, ?, ?)"
+            let sql = "INSERT INTO \(table_name) (mag_x, mag_y, mag_z, acc_x, acc_y, acc_z, gyro_x, gyro_y, gyro_z, touch, timestamp, timestamp_diff) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
 
-            let arr = [decimalCurrentVal, touchVal, timestamp, timestamp_diff] as [Any]
+            let arr = [mag_x, mag_y, mag_z, acc_x, acc_y, acc_z, gyro_x, gyro_y, gyro_z, touch, timestamp, timestamp_diff] as [Any]
 
             try fmdb.executeUpdate(sql, values: arr)
 
@@ -513,12 +1020,54 @@ class HomeViewController: UIViewController {
         fmdb.close()
     }
     
+    func uploadEMACount(emaCount: Int) {
+
+        let table_name = "ema_table_" + number
+        print("Table name \(table_name)")
+        
+        let timestamp = Int64(Date().timeIntervalSince1970 * 1000)
+        
+        let fmdb = FMDatabase(url: self.phone_url)
+
+        if !fmdb.open() {
+            fatalError("Unable to open database")
+        }
+
+        if !fmdb.executeStatements("CREATE TABLE IF NOT EXISTS \(table_name) (id INTEGER PRIMARY KEY AUTOINCREMENT, ema_count INT)") {
+            fatalError("Unable to create table")
+        }
+        
+        print("Database table opened")
+
+        // Begin Transaction
+        fmdb.beginTransaction()
+        
+        do {
+            // SQL statement to insert the data
+            let sql = "INSERT INTO \(table_name) (ema_count) VALUES (?)"
+
+            let arr = [emaCount] as [Any]
+
+            try fmdb.executeUpdate(sql, values: arr)
+
+            // Commit Transaction
+            fmdb.commit()
+            
+        } catch {
+            // Roll Back Transaction when Error
+            fmdb.rollback()
+            print("Error: \(error)")
+        }
+
+        // Close DB Connection
+        fmdb.close()
+    }
+    
     override func didMove(toParent parent: UIViewController?) {
         super.didMove(toParent: parent)
 
         if switch_btn.isOn == true && first_enter == true {
             configEndEvent()
-//            self.db.terminate()
         }
 
         first_enter = !first_enter
@@ -596,7 +1145,7 @@ class HomeViewController: UIViewController {
             types = Set([
                 HKObjectType.quantityType(forIdentifier: .electrodermalActivity)!, // electrodermalActivity
                 HKObjectType.quantityType(forIdentifier: .heartRate)!, // heartRate
-//                HKObjectType.quantityType(forIdentifier: .appleSleepingWristTemperature)!, // appleSleepingWristTemperature
+                HKObjectType.quantityType(forIdentifier: .appleSleepingWristTemperature)!, // appleSleepingWristTemperature
             ])
         } else {
             types = Set([
@@ -605,13 +1154,13 @@ class HomeViewController: UIViewController {
             ])
         }
         /// Write permissions to be obtained
-        let share: Set = types
+        let share: Set = Set([
+            HKObjectType.quantityType(forIdentifier: .electrodermalActivity)!,
+            HKObjectType.quantityType(forIdentifier: .heartRate)!
+        ])
 
         /// Read permissions to be obtained
-        let read: Set = Set([
-            HKObjectType.quantityType(forIdentifier: .electrodermalActivity)!,
-            HKObjectType.quantityType(forIdentifier: .heartRate)!,
-        ])
+        let read: Set = types
 
         health_manager.requestAuthorization(toShare: share, read: read) { success, _ in
             if success {
@@ -724,6 +1273,11 @@ extension HomeViewController: UNUserNotificationCenterDelegate {
     
     // Notification response handling method
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
+        // Increment ema_prompted when the user gets the survey notification
+        ema_prompted += 1
+        print("ema prompted", ema_prompted)
+        uploadEMACount(emaCount: ema_prompted)
+        
         if let url = URL(string: "https://gatech.co1.qualtrics.com/jfe/form/SV_5vZHUAiemX2wgo6") {
             UIApplication.shared.open(url, options: [:], completionHandler: nil)
         }
@@ -758,11 +1312,9 @@ extension HomeViewController: CBCentralManagerDelegate {
   }
     
     func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral,advertisementData: [String : Any], rssi RSSI: NSNumber) {
-        
-//        if (peripheral.name == "WHB_BLE_Test") {
             
             print("Peripheral Discovered: \(peripheral)")
-            print("Peripheral name: \(peripheral.name)")
+            print("Peripheral name: \(peripheral.name ?? "no peripheral name")")
             print ("Advertisement Data : \(advertisementData)")
             
             puffpacketPeripheral = peripheral
@@ -772,7 +1324,6 @@ extension HomeViewController: CBCentralManagerDelegate {
             centralManager?.connect(puffpacketPeripheral!, options: nil)
             
             print("Puffpacket connected.")
-//        }
         
     }
     
@@ -833,7 +1384,7 @@ extension HomeViewController: CBPeripheralDelegate {
               print("Characteristic: \(characteristic)")
               
 
-            if characteristic.uuid.isEqual(CBUUIDs.BLE_Characteristic_uuid_1)  {
+            if characteristic.uuid.isEqual(CBUUIDs.BLE_Characteristic_uuids[Int(number)!])  {
 
               characteristic1 = characteristic
 
@@ -842,99 +1393,141 @@ extension HomeViewController: CBPeripheralDelegate {
 
               print("Characteristic 1: \(characteristic1.uuid)")
             }
-
-//            if characteristic.uuid.isEqual(CBUUIDs.BLE_Characteristic_uuid_2){
-//              
-//              characteristic2 = characteristic
-//                
-//                peripheral.setNotifyValue(true, for: characteristic2!)
-//                peripheral.readValue(for: characteristic)
-//              
-//              print("Characteristic 2: \(characteristic2.uuid)")
-//            }
           }
     }
     
     func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
-
-//          var characteristicASCIIValue = NSString()
-
-//          guard characteristic == characteristic1,
         
-        let  currentTime = Int64(Date().timeIntervalSince1970 * 1000)
+        currentTime = Int64(Date().timeIntervalSince1970 * 1000)
         if (currentTime - lastNotification > 3600000) {
             configPushEvent()
             lastNotification = currentTime
         }
-
-        let characteristicValue = [UInt8](characteristic.value!)
         
-        func toBinaryString(_ byte: UInt8) -> String {
-            var binaryString = String(byte, radix: 2)
-            while binaryString.count < 8 {
-                binaryString = "0" + binaryString
+        func processSensorData(data: Data) {
+            print("Raw Data in Hex: \(data.map { String(format: "%02X", $0) }.joined(separator: " "))")
+            
+            guard data.count == 20 else {
+                print("Invalid data length. Expected 20 bytes.")
+                return
             }
-            return binaryString
-        }
 
-        var bitString = ""
-        // Convert each byte in the array to binary and append it to the bitString
-        characteristicValue.forEach { byte in
-            print(toBinaryString(byte))
-            bitString += toBinaryString(byte)
-        }
-        print("Bit string received: \(bitString)")
-
-        // Check if the bit string is 16 bits long (4 bytes)
-        if bitString.count == 16 {
-            // Get the first 8 bits and last 8 bits
-            let first8Bits = bitString.prefix(8)
-            let last8Bits = bitString.suffix(8)
-
-            // Create a new bit string with the last 8 bits first, followed by the rest, excluding the initial first 8 bits
-            let modifiedBitString = last8Bits + first8Bits
-            print("Modified bit string: \(modifiedBitString)")
-
-            // Detect the last bit as the touch value
-            let touchValue = Int(String(modifiedBitString.last!))!
-
-            // Process the other bits (first 127 bits)
-            var currentBits = modifiedBitString.dropLast()
-
-            // Determine the bit to add based on the first bit
-            let firstBit = currentBits.first!
-            let additionalBit = firstBit == "1" ? "1" : "0"
-
-            // Add the additional bit to make it a 16-bit value
-            currentBits = additionalBit + currentBits
+            let byteArray = [UInt8](data)
+            var bitIndex = 0 // Track current bit position
             
-            // Convert the modified 16-bit value to an Int
-            var currentValue = Int(currentBits, radix: 2)!
-            
-            if (firstBit == "1") {
-//                // Invert the bits
-//                let invertedBitsString = currentBits.map { $0 == "0" ? "1" : "0" }.joined()
-//
-//                // Convert the inverted string to an integer
-//                var invertedBitsValue = Int(invertedBitsString, radix: 2)!
-//
-//                // Add 1 to the inverted value to get the two's complement
-//                let twosComplementValue = invertedBitsValue + 1
-                
-                currentValue = 0
+            // Helper function to extract bits
+            func extractBits(count: Int) -> Int {
+                var value = 0
+                for i in 0..<count {
+                    let byteIndex = (bitIndex + i) / 8
+                    let bitOffset = (bitIndex + i) % 8
+                    let bit = Int((byteArray[byteIndex] >> bitOffset) & 1) // Explicit cast
+                    value |= (bit << i)
+                }
+                bitIndex += count
+                return value
             }
-            
-            // Current value in milliwatts. Vin * Vref / 2 ^ (Resolution of ADC)
-            let currentInWatt = Decimal(3.3) * Decimal(currentValue) / pow(Decimal(2), 14)
 
-            print("Touch value: \(touchValue)")
-            print("Current value: \(currentValue)")
-            print("Current value in watt: \(currentInWatt)")
+            // Extract fields\
+//            let touch = extractBits(count: 4)
+            let gyro_z = extractBits(count: 16)
+            let gyro_y = extractBits(count: 16)
+            let gyro_x = extractBits(count: 16)
+            let acc_z = extractBits(count: 16)
+            let acc_y = extractBits(count: 16)
+            let acc_x = extractBits(count: 16)
+            let mag_z = extractBits(count: 20)
+            let mag_y = extractBits(count: 20)
+            let mag_x = extractBits(count: 20)
             
-            uploadBluetoothEvents(decimalCurrentVal: currentInWatt, touchVal: touchValue)
-        } else {
-            print("The bit string is not long enough to perform the operation.")
+            
+            mag_x_text.text = "mag_x: " + String(mag_x)
+            mag_y_text.text = "mag_y: " + String(mag_y)
+            mag_z_text.text = "mag_z: " + String(mag_z)
+            acc_x_text.text = "acc_x: " + String(acc_x)
+            acc_y_text.text = "acc_y: " + String(acc_y)
+            acc_z_text.text = "acc_z: " + String(acc_z)
+            gyro_x_text.text = "gyro_x: " + String(gyro_x)
+            gyro_y_text.text = "gyro_y: " + String(gyro_y)
+            gyro_z_text.text = "gyro_z: " + String(gyro_z)
+//            touch_text.text = "touch: " + String(touch)
+            
+            uploadBluetoothEvents(mag_x: mag_x, mag_y: mag_y, mag_z: mag_z, acc_x: acc_x, acc_y: acc_y, acc_z: acc_z, gyro_x: gyro_x, gyro_y: gyro_y, gyro_z: gyro_z, touch: 1)
         }
+        
+        processSensorData(data: characteristic.value!)
+        
+            
+//            updatePlot(magNumber: mag_number, currentTime: currentTime)
+        
+//        let characteristicValue = [UInt8](characteristic.value!)
+//
+//        var bitString = ""
+//        // Convert each byte in the array to binary and append it to the bitString
+//        characteristicValue.forEach { byte in
+//            var binaryString = String(byte, radix: 2)
+//            bitString += binaryString
+//        }
+//        
+//        // for raw mag conversion, little endian
+//        // read left to right, rearrange byte. and re-order from end to front
+//        let bitString_little = bitString.suffix(8) + bitString.prefix(8)
+//        
+//        let mag_number = Int(bitString_little, radix: 2)
+//        
+//        print("Bit string received: \(bitString_little)")
+        
+//
+//        // Check if the bit string is 16 bits long (4 bytes)
+//        if bitString.count == 16 {
+//            // Get the first 8 bits and last 8 bits
+//            let first8Bits = bitString.prefix(8)
+//            let last8Bits = bitString.suffix(8)
+//
+//            // Create a new bit string with the last 8 bits first, followed by the rest, excluding the initial first 8 bits
+//            let modifiedBitString = last8Bits + first8Bits
+//            print("Modified bit string: \(modifiedBitString)")
+//
+//            // Detect the last bit as the touch value
+//            let touchValue = Int(String(modifiedBitString.last!))!
+//
+//            // Process the other bits (first 127 bits)
+//            var currentBits = modifiedBitString.dropLast()
+//
+//            // Determine the bit to add based on the first bit
+//            let firstBit = currentBits.first!
+//            let additionalBit = firstBit == "1" ? "1" : "0"
+//
+//            // Add the additional bit to make it a 16-bit value
+//            currentBits = additionalBit + currentBits
+//            
+//            // Convert the modified 16-bit value to an Int
+//            var currentValue = Int(currentBits, radix: 2)!
+//            
+//            if (firstBit == "1") {
+////                // Invert the bits
+////                let invertedBitsString = currentBits.map { $0 == "0" ? "1" : "0" }.joined()
+////
+////                // Convert the inverted string to an integer
+////                var invertedBitsValue = Int(invertedBitsString, radix: 2)!
+////
+////                // Add 1 to the inverted value to get the two's complement
+////                let twosComplementValue = invertedBitsValue + 1
+//                
+//                currentValue = 0
+//            }
+//            
+//            // Current value in milliwatts. Vin * Vref / 2 ^ (Resolution of ADC)
+//            let currentInWatt = Decimal(3.3) * Decimal(currentValue) / pow(Decimal(2), 14)
+//
+//            print("Touch value: \(touchValue)")
+//            print("Current value: \(currentValue)")
+//            print("Current value in watt: \(currentInWatt)")
+//            
+//            uploadBluetoothEvents(decimalCurrentVal: currentInWatt, touchVal: touchValue)
+//        } else {
+//            print("The bit string is not long enough to perform the operation.")
+//        }
     }
 }
 
@@ -975,6 +1568,7 @@ extension HomeViewController {
 
             guard error == nil else {
                 /// Error
+                print("Error querying heart rate data: \(error!.localizedDescription)")
                 return
             }
 
@@ -995,7 +1589,7 @@ extension HomeViewController {
     }
 
     private func configElectrodermalActivityInfo() {
-        /// Filtering conditions of the data, using the date as an example (currently 30 seconds ago as a reference, the actual acquisition of data to be analyzed specifically)
+        /// Filtering conditions of the data, using the date as an example (currently 1 second ago as a reference, the actual acquisition of data to be analyzed specifically)
         let start = Calendar.current.date(byAdding: .second, value: -1, to: Date())
         let end = Date() /// Current Date
         let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictEndDate)
@@ -1004,6 +1598,7 @@ extension HomeViewController {
 
             guard error == nil else {
                 /// Error
+                print("Error querying electrodermal activity data: \(error!.localizedDescription)")
                 return
             }
 
@@ -1022,6 +1617,45 @@ extension HomeViewController {
 
         health_manager.execute(query)
     }
+    
+    private func configSleepingWristTemperatureInfo() {
+        /// Filtering conditions of the data, using the date as an example (currently 1 second ago as a reference, the actual acquisition of data to be analyzed specifically)
+        let start = Calendar.current.date(byAdding: .second, value: -1, to: Date())
+        let end = Date() /// Current Date
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictEndDate)
+
+        if #available(iOS 16.0, *) {
+            guard let wristTemperatureType = HKObjectType.quantityType(forIdentifier: .appleSleepingWristTemperature) else {
+                fatalError("Wrist Temperature Type is not available")
+            }
+            let query = HKSampleQuery(sampleType: wristTemperatureType, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, arrs, error in
+
+                guard error == nil else {
+                    /// Error handling
+                    print("Error querying wrist temperature data: \(error!.localizedDescription)")
+                    return
+                }
+
+                if let arrs = arrs {
+                    for sample in arrs {
+                        if let obj = sample as? HKQuantitySample {
+                            /// wrist temperature in degrees Celsius
+                            let wristTemperature = obj.quantity.doubleValue(for: HKUnit.degreeCelsius())
+                            print("Wrist Temperature: \(wristTemperature) °C, Start Date: \(obj.startDate), End Date: \(obj.endDate)")
+                            self.wristTemperature = wristTemperature
+                        }
+                    }
+                } else {
+                    print("No wrist temperature data available")
+                }
+            }
+
+            health_manager.execute(query)
+        } else {
+            // Fallback on earlier versions
+        }
+    }
+
 }
 
 extension HomeViewController {
@@ -1030,6 +1664,7 @@ extension HomeViewController {
      * ┄┅┄┅┄┅┄┅┄＊ ┄┅┄┅┄┅┄┅┄＊ ┄┅┄┅┄┅┄┅┄*/
     
     @objc private func clearDatabasesDirectory() {
+        hapticFeedback()
         let alert = UIAlertController(title: "Confirm Clear Data", message: "Are you sure you want to clear all data? This action cannot be undone.", preferredStyle: .alert)
         
         let clearAction = UIAlertAction(title: "Clear", style: .destructive) { _ in
@@ -1060,6 +1695,12 @@ extension HomeViewController {
         configHeartRateInfo()
 
         configElectrodermalActivityInfo()
+        
+        configSleepingWristTemperatureInfo()
+        
+        isOnPhoneCall()
+        
+        wifi_connected = isConnectedToWiFi()
 
         let table_name = "motion_table_" + number
 
@@ -1071,108 +1712,18 @@ extension HomeViewController {
         
         let timestamp_diff = timestamp - prev_timestamp
 
-        /// 上传至 firebase
-        do {
-            // Break the data dictionary into smaller parts
-            let rotationData: [String: Any] = [
-                "rotation_rate_x": rotation_rate?.x ?? 0,
-                "rotation_rate_y": rotation_rate?.y ?? 0,
-                "rotation_rate_z": rotation_rate?.z ?? 0
-            ]
-            
-            let magneticFieldData: [String: Any] = [
-                "magnetic_field_x": magnetic_field?.x ?? 0,
-                "magnetic_field_y": magnetic_field?.y ?? 0,
-                "magnetic_field_z": magnetic_field?.z ?? 0
-            ]
-            
-            let accelerationData: [String: Any] = [
-                "acceleration_x": acceleration?.x ?? 0,
-                "acceleration_y": acceleration?.y ?? 0,
-                "acceleration_z": acceleration?.z ?? 0
-            ]
-            
-            let pedometerData: [String: Any] = [
-                "counts": pedometer_data?.numberOfSteps ?? 0,
-                "distance": pedometer_data?.distance ?? 0,
-                "floors_ascended": pedometer_data?.floorsAscended ?? 0,
-                "floors_descended": pedometer_data?.floorsDescended ?? 0,
-                "current_pace": pedometer_data?.currentPace ?? 0,
-                "current_cadence": pedometer_data?.currentCadence ?? 0,
-                "average_active_pace": pedometer_data?.averageActivePace ?? 0
-            ]
-            
-            let locationData: [String: Any] = [
-                "longitude": coordinate.longitude,
-                "latitude": coordinate.latitude
-            ]
-            
-            let otherData: [String: Any] = [
-                "activity_status": activity_status,
-                "heart_rate": heart_rate,
-                "electrodermal": electrodermal,
-                "timestamp": timestamp
-            ]
-            
-            // Combine all parts into one dictionary
-            var data: [String: Any] = [:]
-            data.merge(rotationData) { (_, new) in new }
-            data.merge(magneticFieldData) { (_, new) in new }
-            data.merge(accelerationData) { (_, new) in new }
-            data.merge(pedometerData) { (_, new) in new }
-            data.merge(locationData) { (_, new) in new }
-            data.merge(otherData) { (_, new) in new }
-            
-            // Add document to collection
-            let ref = self.db.collection(table_name).addDocument(data: data)
-            print("Document added with ID: \(ref.documentID)")
-        } catch {
-            print("Error adding document: \(error)")
-        }
-//        ref = self.db.collection(table_name).addDocument(data: [
-//            "activity_status": activity_status,
-//            "rotation_rate_x": rotation_rate?.x ?? 0,
-//            "rotation_rate_y": rotation_rate?.y ?? 0,
-//            "rotation_rate_z": rotation_rate?.z ?? 0,
-//            "magnetic_field_x": magnetic_field?.x ?? 0,
-//            "magnetic_field_y": magnetic_field?.y ?? 0,
-//            "magnetic_field_z": magnetic_field?.z ?? 0,
-//            "acceleration_x": acceleration?.x ?? 0,
-//            "acceleration_y": acceleration?.y ?? 0,
-//            "acceleration_z": acceleration?.z ?? 0,
-//            "counts": pedometer_data?.numberOfSteps ?? 0,
-//            "distance": pedometer_data?.distance ?? 0,
-//            "floors_ascended": pedometer_data?.floorsAscended ?? 0,
-//            "floors_descended": pedometer_data?.floorsDescended ?? 0,
-//            "current_pace": pedometer_data?.currentPace ?? 0,
-//            "current_cadence": pedometer_data?.currentCadence ?? 0,
-//            "average_active_pace": pedometer_data?.averageActivePace ?? 0,
-//            "longitude": coordinate.longitude,
-//            "latitude": coordinate.latitude,
-//            "heart_rate": heart_rate,
-//            "electrodermal": electrodermal,
-//            "timestamp": timestamp,
-//        ]) { [weak self] err in
-//            if let err = err {
-//                print("Error adding document: \(err)")
-//            } else {
-//                print("Document added with ID: \(self?.ref?.documentID ?? "")")
-//            }
-//        }
-
         /// 获取数据库存储路径
         guard let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first else {
             fatalError("Unable to access documents directory")
         }
-
-        let url = documents.appendingPathComponent("db.sqlite")
-        let fmdb = FMDatabase(url: url)
+        
+        let fmdb = FMDatabase(url: phone_url)
 
         if !fmdb.open() {
             fatalError("Unable to open database")
         }
 
-        if !fmdb.executeStatements("CREATE TABLE IF NOT EXISTS \(table_name) (id INTEGER PRIMARY KEY AUTOINCREMENT, activity_status INT, rotation_rate_x DOUBLE, rotation_rate_y DOUBLE, rotation_rate_z DOUBLE, magnetic_field_x DOUBLE, magnetic_field_y DOUBLE, magnetic_field_z DOUBLE, acceleration_x DOUBLE, acceleration_y DOUBLE, acceleration_z DOUBLE, counts DOUBLE, distance DOUBLE, floors_ascended DOUBLE, floors_descended DOUBLE, current_pace DOUBLE, current_cadence DOUBLE, average_active_pace DOUBLE, longitude DOUBLE, latitude DOUBLE, heart_rate DOUBLE, electrodermal DOUBLE, timestamp INT, prev_timestamp INT, timestamp_diff INT)") {
+        if !fmdb.executeStatements("CREATE TABLE IF NOT EXISTS \(table_name) (id INTEGER PRIMARY KEY AUTOINCREMENT, activity_status INT, rotation_rate_x DOUBLE, rotation_rate_y DOUBLE, rotation_rate_z DOUBLE, magnetic_field_x DOUBLE, magnetic_field_y DOUBLE, magnetic_field_z DOUBLE, acceleration_x DOUBLE, acceleration_y DOUBLE, acceleration_z DOUBLE, counts DOUBLE, distance DOUBLE, floors_ascended DOUBLE, floors_descended DOUBLE, current_pace DOUBLE, current_cadence DOUBLE, average_active_pace DOUBLE, longitude DOUBLE, latitude DOUBLE, heart_rate DOUBLE, electrodermal DOUBLE, sleeping_wrist_temperature DOUBLE, screen TEXT, on_call BOOL, battery_level DOUBLE, battery_state INT, wifi_connected BOOL, timestamp INT, prev_timestamp INT, timestamp_diff INT)") {
             fatalError("Unable to create table")
         }
 
@@ -1181,7 +1732,7 @@ extension HomeViewController {
 
         do {
             // SQL statement to insert the data
-            let sql = "INSERT INTO \(table_name) (activity_status, rotation_rate_x, rotation_rate_y, rotation_rate_z, magnetic_field_x, magnetic_field_y, magnetic_field_z, acceleration_x, acceleration_y, acceleration_z, counts, distance, floors_ascended, floors_descended, current_pace, current_cadence, average_active_pace, longitude, latitude, heart_rate, electrodermal, timestamp, prev_timestamp, timestamp_diff) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+            let sql = "INSERT INTO \(table_name) (activity_status, rotation_rate_x, rotation_rate_y, rotation_rate_z, magnetic_field_x, magnetic_field_y, magnetic_field_z, acceleration_x, acceleration_y, acceleration_z, counts, distance, floors_ascended, floors_descended, current_pace, current_cadence, average_active_pace, longitude, latitude, heart_rate, electrodermal, sleeping_wrist_temperature, screen, on_call, battery_level, battery_state, wifi_connected, timestamp, prev_timestamp, timestamp_diff) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
 
             let pedometer_data = [pedometer_data?.numberOfSteps ?? 0,
                                   pedometer_data?.distance ?? 0,
@@ -1206,6 +1757,12 @@ extension HomeViewController {
             arr.append(coordinate.latitude)
             arr.append(heart_rate)
             arr.append(electrodermal)
+            arr.append(wristTemperature)
+            arr.append(screen as Any)
+            arr.append(on_call as Any)
+            arr.append(batteryLevel as Any)
+            arr.append(batteryState as Any)
+            arr.append(wifi_connected as Any)
             arr.append(timestamp)
             arr.append(prev_timestamp)
             arr.append(timestamp_diff)
@@ -1231,7 +1788,10 @@ extension HomeViewController {
      * ┄┅┄┅┄┅┄┅┄＊ ┄┅┄┅┄┅┄┅┄＊ ┄┅┄┅┄┅┄┅┄*/
 
     @objc private func config() {
+        hapticFeedback()
+        
         if switch_btn.isOn == true {
+            self.showAlert(title: "Export Data", message: "Switch off sensor data first.")
             return
         }
         // timer?.invalidate()
@@ -1242,6 +1802,8 @@ extension HomeViewController {
         }
 
         let url = documents.appendingPathComponent("db.sqlite")
+        
+        print("url", url)
 
         // Create Sharing Panel
         let activity = UIActivityViewController(activityItems: [url, watchSessionUrl ?? NSNull()], applicationActivities: nil)
